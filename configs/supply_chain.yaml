@@ -1,0 +1,133 @@
+project:
+  name: Multi-Warehouse Supply Chain Simulator
+  planning_horizon_days: 28
+  demand_source: M5-derived LightGBM forecasts
+  operational_data: synthetic
+  random_seed: 42
+network:
+  suppliers:
+  - SUP_1
+  - SUP_2
+  - SUP_3
+  warehouses:
+  - WH_A
+  - WH_B
+  - WH_C
+  stores:
+  - CA_1
+  - CA_2
+  - TX_1
+  - WI_1
+  products:
+  - FOODS_3_090
+  - FOODS_3_252
+  - FOODS_3_555
+  - FOODS_3_586
+  - HOBBIES_1_348
+  - HOBBIES_1_371
+  - HOUSEHOLD_1_334
+  - HOUSEHOLD_1_521
+warehouses:
+  WH_A:
+    capacity_units: 3000
+    initial_fill_ratio: 0.45
+  WH_B:
+    capacity_units: 2500
+    initial_fill_ratio: 0.45
+  WH_C:
+    capacity_units: 2000
+    initial_fill_ratio: 0.45
+suppliers:
+  SUP_1:
+    daily_capacity_units: 250
+    lead_time_days: 1
+    procurement_cost_multiplier: 1.0
+  SUP_2:
+    daily_capacity_units: 250
+    lead_time_days: 2
+    procurement_cost_multiplier: 0.96
+  SUP_3:
+    daily_capacity_units: 250
+    lead_time_days: 3
+    procurement_cost_multiplier: 0.92
+stores:
+  CA_1:
+    state: CA
+  CA_2:
+    state: CA
+  TX_1:
+    state: TX
+  WI_1:
+    state: WI
+products:
+  FOODS_3_090:
+    category: FOODS
+    unit_procurement_cost: 3.0
+  FOODS_3_252:
+    category: FOODS
+    unit_procurement_cost: 2.5
+  FOODS_3_555:
+    category: FOODS
+    unit_procurement_cost: 4.0
+  FOODS_3_586:
+    category: FOODS
+    unit_procurement_cost: 3.5
+  HOBBIES_1_348:
+    category: HOBBIES
+    unit_procurement_cost: 6.0
+  HOBBIES_1_371:
+    category: HOBBIES
+    unit_procurement_cost: 5.0
+  HOUSEHOLD_1_334:
+    category: HOUSEHOLD
+    unit_procurement_cost: 7.0
+  HOUSEHOLD_1_521:
+    category: HOUSEHOLD
+    unit_procurement_cost: 8.0
+transportation:
+  supplier_to_warehouse_cost_per_unit:
+    SUP_1:
+      WH_A: 0.3
+      WH_B: 0.45
+      WH_C: 0.6
+    SUP_2:
+      WH_A: 0.45
+      WH_B: 0.3
+      WH_C: 0.45
+    SUP_3:
+      WH_A: 0.6
+      WH_B: 0.45
+      WH_C: 0.3
+  warehouse_to_store_cost_per_unit:
+    WH_A:
+      CA_1: 0.2
+      CA_2: 0.35
+      TX_1: 0.9
+      WI_1: 1.0
+    WH_B:
+      CA_1: 0.35
+      CA_2: 0.2
+      TX_1: 0.65
+      WI_1: 0.75
+    WH_C:
+      CA_1: 0.9
+      CA_2: 0.85
+      TX_1: 0.25
+      WI_1: 0.3
+  warehouse_transfer_cost_per_unit:
+    WH_A:
+      WH_B: 0.35
+      WH_C: 0.85
+    WH_B:
+      WH_A: 0.35
+      WH_C: 0.45
+    WH_C:
+      WH_A: 0.85
+      WH_B: 0.45
+costs:
+  daily_storage_cost_per_unit: 0.02
+  shortage_penalty_per_unit: 10.0
+inventory:
+  initial_inventory_method: synthetic_fill_ratio
+  initial_fill_ratio: 0.45
+  allow_backorders: false

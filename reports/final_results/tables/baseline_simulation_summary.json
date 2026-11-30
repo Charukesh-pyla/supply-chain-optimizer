@@ -1,0 +1,11 @@
+{
+    "total_demand": 13435.144152256738,
+    "total_fulfilled": 13295.778930639677,
+    "total_shortage": 139.36522161706264,
+    "overall_fulfilment_rate": 0.9896268160551406,
+    "total_procurement_cost": 33389.18629846869,
+    "total_inbound_transport_cost": 3615.1768186983336,
+    "total_outbound_transport_cost": 3238.4980129476853,
+    "total_holding_cost": 430.76835704335156,
+    "total_shortage_cost": 1393.6522161706264
+}

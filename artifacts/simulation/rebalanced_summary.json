@@ -1,0 +1,18 @@
+{
+    "total_demand": 13435.144152256738,
+    "fulfilled_demand": 13279.56118048657,
+    "unmet_demand": 155.58297177016962,
+    "fulfilment_rate": 0.9884197020882701,
+    "total_procurement_cost": 33319.019924694425,
+    "total_inbound_transport_cost": 3634.3654221152146,
+    "total_outbound_transport_cost": 3186.224208636563,
+    "total_holding_cost": 418.13568074936586,
+    "total_shortage_cost": 1555.8297177016964,
+    "total_cost": 42388.209315254346,
+    "initial_inventory": 3375.0,
+    "ending_inventory": 391.0853308376762,
+    "orders_placed": 476,
+    "shipments": 801,
+    "total_transfer_cost": 274.6343613570794,
+    "warehouse_transfers": 40
+}

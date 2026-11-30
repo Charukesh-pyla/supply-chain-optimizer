@@ -1,0 +1,349 @@
+
+import numpy as np
+
+from scipy.optimize import minimize, Bounds, LinearConstraint, BFGS
+from scipy.sparse import coo_matrix
+
+from supply_chain_optimizer.optimization.solver import create_initial_solution
+from supply_chain_optimizer.optimization.objective import (
+    calculate_objective,
+    calculate_objective_gradient,
+)
+
+
+def build_sparse_constraints(data, shapes, sizes, free_indices):
+    """Build sparse linear equality and inequality constraint matrices."""
+
+    S = len(data["suppliers"])
+    W = len(data["warehouses"])
+    P = len(data["products"])
+    R = len(data["stores"])
+    T = len(data["dates"])
+
+    q_size, x_size, inv_size, u_size = sizes
+    total_variables = sum(sizes)
+
+    inventory_offset = q_size + x_size
+    shortage_offset = inventory_offset + inv_size
+
+    # Map full decision-variable indices to reduced indices.
+    reduced_map = np.full(total_variables, -1, dtype=int)
+    reduced_map[free_indices] = np.arange(len(free_indices))
+
+    eq_rows, eq_cols, eq_values = [], [], []
+    eq_rhs = np.zeros(inv_size + u_size, dtype=float)
+
+    ineq_rows, ineq_cols, ineq_values = [], [], []
+    ineq_rhs = np.zeros(W * T + S * T, dtype=float)
+
+    def add_entry(rows, cols, values, row, full_col, value):
+        reduced_col = reduced_map[full_col]
+        if reduced_col >= 0:
+            rows.append(row)
+            cols.append(reduced_col)
+            values.append(value)
+
+    # ---------------------------------------------------------
+    # Inventory balance:
+    # I[t] - I[t-1] - arrivals[t] + shipments[t] = 0
+    # ---------------------------------------------------------
+
+    for w in range(W):
+        for p in range(P):
+            for t in range(T):
+
+                row = (w * P + p) * T + t
+
+                current_inv = inventory_offset + row
+                add_entry(
+                    eq_rows, eq_cols, eq_values,
+                    row, current_inv, 1.0
+                )
+
+                if t == 0:
+                    eq_rhs[row] = data["initial_inventory"][w, p]
+                else:
+                    previous_inv = (
+                        inventory_offset
+                        + (w * P + p) * T
+                        + t - 1
+                    )
+                    add_entry(
+                        eq_rows, eq_cols, eq_values,
+                        row, previous_inv, -1.0
+                    )
+
+                # Outbound shipments from this warehouse.
+                for r in range(R):
+                    shipment_index = (
+                        ((w * R + r) * P + p) * T + t
+                    )
+                    add_entry(
+                        eq_rows, eq_cols, eq_values,
+                        row, q_size + shipment_index, 1.0
+                    )
+
+                # Procurement arriving on day t.
+                for s in range(S):
+                    order_day = t - int(data["lead_times"][s])
+
+                    if order_day >= 0:
+                        procurement_index = (
+                            ((s * W + w) * P + p) * T
+                            + order_day
+                        )
+                        add_entry(
+                            eq_rows, eq_cols, eq_values,
+                            row, procurement_index, -1.0
+                        )
+
+    # ---------------------------------------------------------
+    # Demand balance:
+    # sum_w shipments + shortage = demand
+    # ---------------------------------------------------------
+
+    demand_offset = inv_size
+
+    for r in range(R):
+        for p in range(P):
+            for t in range(T):
+
+                row = demand_offset + (r * P + p) * T + t
+                eq_rhs[row] = data["demand"][t, r, p]
+
+                for w in range(W):
+                    shipment_index = (
+                        ((w * R + r) * P + p) * T + t
+                    )
+                    add_entry(
+                        eq_rows, eq_cols, eq_values,
+                        row, q_size + shipment_index, 1.0
+                    )
+
+                shortage_index = (
+                    shortage_offset + (r * P + p) * T + t
+                )
+                add_entry(
+                    eq_rows, eq_cols, eq_values,
+                    row, shortage_index, 1.0
+                )
+
+    # ---------------------------------------------------------
+    # Warehouse capacity:
+    # sum_p inventory[w,p,t] <= capacity[w]
+    # ---------------------------------------------------------
+
+    for w in range(W):
+        for t in range(T):
+
+            row = w * T + t
+            ineq_rhs[row] = data["warehouse_capacities"][w]
+
+            for p in range(P):
+                inventory_index = (
+                    inventory_offset
+                    + (w * P + p) * T + t
+                )
+                add_entry(
+                    ineq_rows, ineq_cols, ineq_values,
+                    row, inventory_index, 1.0
+                )
+
+    # ---------------------------------------------------------
+    # Supplier capacity:
+    # sum_w,p procurement[s,w,p,t] <= capacity[s]
+    # ---------------------------------------------------------
+
+    supplier_offset = W * T
+
+    for s in range(S):
+        for t in range(T):
+
+            row = supplier_offset + s * T + t
+            ineq_rhs[row] = data["supplier_daily_capacity"][s]
+
+            for w in range(W):
+                for p in range(P):
+                    procurement_index = (
+                        ((s * W + w) * P + p) * T + t
+                    )
+                    add_entry(
+                        ineq_rows, ineq_cols, ineq_values,
+                        row, procurement_index, 1.0
+                    )
+
+    n_free = len(free_indices)
+
+    A_eq = coo_matrix(
+        (eq_values, (eq_rows, eq_cols)),
+        shape=(inv_size + u_size, n_free)
+    ).tocsr()
+
+    A_ineq = coo_matrix(
+        (ineq_values, (ineq_rows, ineq_cols)),
+        shape=(W * T + S * T, n_free)
+    ).tocsr()
+
+    return A_eq, eq_rhs, A_ineq, ineq_rhs
+
+
+def solve_supply_chain_sparse(
+    data,
+    nonconvex_weight=1.0,
+    target_utilization=0.45,
+    max_iterations=200,
+    tolerance=1e-6,
+):
+    """Solve using trust-constr and sparse linear constraints."""
+
+    S = len(data["suppliers"])
+    W = len(data["warehouses"])
+    P = len(data["products"])
+    R = len(data["stores"])
+    T = len(data["dates"])
+
+    shapes = [
+        (S, W, P, T),
+        (W, R, P, T),
+        (W, P, T),
+        (R, P, T),
+    ]
+
+    sizes = [int(np.prod(shape)) for shape in shapes]
+    q_size, x_size, inv_size, u_size = sizes
+    total_variables = sum(sizes)
+
+    # Initial feasible solution.
+    q0, x0, inv0, u0 = create_initial_solution(data)
+
+    full_initial = np.concatenate([
+        q0.ravel(),
+        x0.ravel(),
+        inv0.ravel(),
+        u0.ravel(),
+    ])
+
+    # Fix procurement decisions that cannot arrive within horizon.
+    fixed_mask = np.zeros(total_variables, dtype=bool)
+
+    for s in range(S):
+        lead = int(data["lead_times"][s])
+
+        for w in range(W):
+            for p in range(P):
+                for t in range(T):
+                    if t + lead >= T:
+                        index = (
+                            ((s * W + w) * P + p) * T + t
+                        )
+                        fixed_mask[index] = True
+
+    free_indices = np.flatnonzero(~fixed_mask)
+    z0 = full_initial[free_indices].copy()
+
+    def reconstruct(z):
+        full = full_initial.copy()
+        full[free_indices] = z
+        return full
+
+    def unpack(z):
+        full = reconstruct(z)
+        arrays = []
+        start = 0
+
+        for shape, size in zip(shapes, sizes):
+            arrays.append(
+                full[start:start + size].reshape(shape)
+            )
+            start += size
+
+        return arrays
+
+    def objective(z):
+        q, x, inv, u = unpack(z)
+
+        return calculate_objective(
+            q, x, inv, u, data,
+            nonconvex_weight=nonconvex_weight,
+            target_utilization=target_utilization,
+        )["total_cost"]
+
+    def objective_jacobian(z):
+        q, x, inv, u = unpack(z)
+
+        gradients = calculate_objective_gradient(
+            q, x, inv, u, data,
+            nonconvex_weight=nonconvex_weight,
+            target_utilization=target_utilization,
+        )
+
+        full_gradient = np.concatenate([
+            np.broadcast_to(gradients[0], shapes[0]).ravel(),
+            np.broadcast_to(gradients[1], shapes[1]).ravel(),
+            gradients[2].ravel(),
+            gradients[3].ravel(),
+        ])
+
+        return full_gradient[free_indices]
+
+    A_eq, b_eq, A_ineq, b_ineq = build_sparse_constraints(
+        data, shapes, sizes, free_indices
+    )
+
+    equality_constraint = LinearConstraint(
+        A_eq, b_eq, b_eq
+    )
+
+    inequality_constraint = LinearConstraint(
+        A_ineq, -np.inf, b_ineq
+    )
+
+    bounds = Bounds(
+        np.zeros(len(z0)),
+        np.full(len(z0), np.inf)
+    )
+
+    result = minimize(
+        objective,
+        z0,
+        method="trust-constr",
+        jac=objective_jacobian,
+        hess=BFGS(),
+        bounds=bounds,
+        constraints=[
+            equality_constraint,
+            inequality_constraint,
+        ],
+        options={
+            "maxiter": max_iterations,
+            "gtol": tolerance,
+            "xtol": tolerance,
+            "barrier_tol": tolerance,
+            "sparse_jacobian": True,
+            "factorization_method": "AugmentedSystem",
+            "verbose": 1,
+        },
+    )
+
+    q, x, inv, u = unpack(result.x)
+
+    components = calculate_objective(
+        q, x, inv, u, data,
+        nonconvex_weight=nonconvex_weight,
+        target_utilization=target_utilization,
+    )
+
+    return {
+        "result": result,
+        "procurement": q,
+        "shipments": x,
+        "inventory": inv,
+        "shortage": u,
+        "objective_components": components,
+        "free_variable_count": len(free_indices),
+        "fixed_variable_count": total_variables - len(free_indices),
+        "equality_matrix_shape": A_eq.shape,
+        "inequality_matrix_shape": A_ineq.shape,
+        "equality_matrix_nnz": A_eq.nnz,
+        "inequality_matrix_nnz": A_ineq.nnz,
+    }

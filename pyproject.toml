@@ -1,0 +1,13 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supply-chain-optimizer"
+version = "1.0.0"
+description = "Decision-Aware Non-Convex Optimization for Multi-Warehouse Supply Chain Management"
+requires-python = ">=3.11,<3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]

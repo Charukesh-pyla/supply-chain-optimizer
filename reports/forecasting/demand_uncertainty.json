@@ -1,0 +1,10 @@
+{
+    "method": "Global empirical validation residual quantiles",
+    "validation_observations": 896,
+    "residual_mean": -4.856409064380094,
+    "residual_std": 9.663707749434105,
+    "residual_q10": -17.009143826347938,
+    "residual_q50": -3.4762469159584186,
+    "residual_q90": 4.9045589793938245,
+    "interpretation": "Empirical demand scenarios, not statistically guaranteed prediction intervals."
+}

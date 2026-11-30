@@ -1,0 +1,323 @@
+{
+  "expected_counts": {
+    "sales_long_rows": 61216,
+    "calendar_rows": 1969,
+    "sell_prices_rows": 8488,
+    "num_series": 32,
+    "num_sales_days": 1913,
+    "num_calendar_days": 1969
+  },
+  "validation_policy": {
+    "fail_on_missing_price_with_sales": true,
+    "fail_on_invalid_prices": true
+  },
+  "price_validation": {
+    "total_rows": 8488,
+    "null_price_count": 0,
+    "non_positive_price_count": 0,
+    "non_finite_price_count": 0,
+    "invalid_count": 0,
+    "pass": true
+  },
+  "join_key_validation": {
+    "calendar": {
+      "key": [
+        "d"
+      ],
+      "duplicates": 0,
+      "pass": true,
+      "examples": []
+    },
+    "sell_prices": {
+      "key": [
+        "store_id",
+        "item_id",
+        "wm_yr_wk"
+      ],
+      "duplicates": 0,
+      "pass": true,
+      "examples": []
+    }
+  },
+  "corrupt_records": {
+    "checks": {
+      "sales": {
+        "source": "/content/supply-chain-optimizer/data/subsets/m5_small/raw/sales_train_validation.csv",
+        "corrupt_records": 0,
+        "pass": true
+      },
+      "calendar": {
+        "source": "/content/supply-chain-optimizer/data/subsets/m5_small/raw/calendar.csv",
+        "corrupt_records": 0,
+        "pass": true
+      },
+      "sell_prices": {
+        "source": "/content/supply-chain-optimizer/data/subsets/m5_small/raw/sell_prices.csv",
+        "corrupt_records": 0,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "parquet_metrics": {
+    "sales_enriched": {
+      "path_exists": true,
+      "file_count": 18,
+      "total_size_mb": 0.43,
+      "pass": true,
+      "min_file_mb": 0.01,
+      "max_file_mb": 0.03,
+      "avg_file_mb": 0.02,
+      "validated_staging_path": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029/outputs/sales_enriched",
+      "path": "/content/supply-chain-optimizer/data/subsets/m5_small/processed/sales_enriched",
+      "promoted": true
+    },
+    "calendar": {
+      "path_exists": true,
+      "file_count": 1,
+      "total_size_mb": 0.03,
+      "pass": true,
+      "min_file_mb": 0.03,
+      "max_file_mb": 0.03,
+      "avg_file_mb": 0.03,
+      "validated_staging_path": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029/outputs/calendar",
+      "path": "/content/supply-chain-optimizer/data/subsets/m5_small/processed/calendar",
+      "promoted": true
+    },
+    "sell_prices": {
+      "path_exists": true,
+      "file_count": 1,
+      "total_size_mb": 0.01,
+      "pass": true,
+      "min_file_mb": 0.01,
+      "max_file_mb": 0.01,
+      "avg_file_mb": 0.01,
+      "validated_staging_path": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029/outputs/sell_prices",
+      "path": "/content/supply-chain-optimizer/data/subsets/m5_small/processed/sell_prices",
+      "promoted": true
+    }
+  },
+  "row_counts": {
+    "sales_enriched": {
+      "actual": 61216,
+      "expected": 61216,
+      "pass": true
+    },
+    "calendar": {
+      "actual": 1969,
+      "expected": 1969,
+      "pass": true
+    },
+    "sell_prices": {
+      "actual": 8488,
+      "expected": 8488,
+      "pass": true
+    },
+    "elapsed_s": 0.97
+  },
+  "key_uniqueness": {
+    "sales_enriched": {
+      "key": [
+        "store_id",
+        "item_id",
+        "d"
+      ],
+      "total_rows": 61216,
+      "distinct_keys": 61216,
+      "duplicates": 0,
+      "pass": true
+    },
+    "calendar": {
+      "key": [
+        "d"
+      ],
+      "total_rows": 1969,
+      "distinct_keys": 1969,
+      "duplicates": 0,
+      "pass": true
+    },
+    "sell_prices": {
+      "key": [
+        "store_id",
+        "item_id",
+        "wm_yr_wk"
+      ],
+      "total_rows": 8488,
+      "distinct_keys": 8488,
+      "duplicates": 0,
+      "pass": true
+    }
+  },
+  "null_checks": {
+    "id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "item_id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "dept_id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "cat_id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "store_id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "state_id": {
+      "null_count": 0,
+      "pass": true
+    },
+    "d": {
+      "null_count": 0,
+      "pass": true
+    },
+    "day_index": {
+      "null_count": 0,
+      "pass": true
+    },
+    "sales_qty": {
+      "null_count": 0,
+      "pass": true
+    },
+    "date": {
+      "null_count": 0,
+      "pass": true
+    },
+    "wm_yr_wk": {
+      "null_count": 0,
+      "pass": true
+    },
+    "price_matched": {
+      "null_count": 0,
+      "pass": true
+    },
+    "overall_pass": true
+  },
+  "sales_qty": {
+    "total": 61216,
+    "null_count": 0,
+    "negative_count": 0,
+    "min_qty": 0,
+    "max_qty": 599,
+    "pass": true
+  },
+  "calendar_join_coverage": {
+    "unmatched_count": 0,
+    "pass": true
+  },
+  "price_diagnostics": {
+    "total_rows": 61216,
+    "q1_price_and_sales": 51377,
+    "q2_price_zero_sales": 7879,
+    "q3_no_price_with_sales": 0,
+    "q4_no_price_zero_sales": 1960,
+    "matched_but_null_price": 0
+  },
+  "price_gate": {
+    "pass": true,
+    "missing_price_with_sales_failed": false,
+    "invalid_prices_failed": false
+  },
+  "boundary_reconciliation": {
+    "d_1": {
+      "status": "ok",
+      "raw_sum": "769",
+      "long_sum": "769",
+      "pass": true
+    },
+    "d_2": {
+      "status": "ok",
+      "raw_sum": "723",
+      "long_sum": "723",
+      "pass": true
+    },
+    "d_478": {
+      "status": "ok",
+      "raw_sum": "858",
+      "long_sum": "858",
+      "pass": true
+    },
+    "d_957": {
+      "status": "ok",
+      "raw_sum": "827",
+      "long_sum": "827",
+      "pass": true
+    },
+    "d_1435": {
+      "status": "ok",
+      "raw_sum": "467",
+      "long_sum": "467",
+      "pass": true
+    },
+    "d_1912": {
+      "status": "ok",
+      "raw_sum": "769",
+      "long_sum": "769",
+      "pass": true
+    },
+    "d_1913": {
+      "status": "ok",
+      "raw_sum": "704",
+      "long_sum": "704",
+      "pass": true
+    },
+    "corrupt_records": 0,
+    "overall_pass": true
+  },
+  "overall_pass": true,
+  "total_validation_time_s": 13.67,
+  "generated_at": "2026-11-29T18:14:49.643713+00:00",
+  "processed_dir": "/content/supply-chain-optimizer/data/subsets/m5_small/processed",
+  "staging_dir": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029",
+  "promotion": {
+    "completed": true,
+    "promoted_datasets": [
+      "sales_enriched",
+      "calendar",
+      "sell_prices"
+    ],
+    "details": {
+      "promoted": [
+        "sales_enriched",
+        "calendar",
+        "sell_prices"
+      ],
+      "backup_root": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029/backup",
+      "quarantine_root": "/content/supply-chain-optimizer/data/subsets/m5_small/interim/m5_etl_20261129T181252Z_10029/quarantine",
+      "actions": [
+        {
+          "name": "sales_enriched",
+          "backup_attempted": false,
+          "backup_created": false,
+          "staged_attempted": true,
+          "staged_moved": true
+        },
+        {
+          "name": "calendar",
+          "backup_attempted": false,
+          "backup_created": false,
+          "staged_attempted": true,
+          "staged_moved": true
+        },
+        {
+          "name": "sell_prices",
+          "backup_attempted": false,
+          "backup_created": false,
+          "staged_attempted": true,
+          "staged_moved": true
+        }
+      ]
+    }
+  },
+  "promotion_completed": true,
+  "promotion_performed": true,
+  "final_report_persisted": true,
+  "run_status": "succeeded",
+  "atomicity_note": "Datasets were promoted independently with backup/rollback. The report was replaced atomically per file; this is not a global transaction."
+}

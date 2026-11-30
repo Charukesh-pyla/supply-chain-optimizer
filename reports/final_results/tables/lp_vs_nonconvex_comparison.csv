@@ -1,0 +1,9 @@
+Metric,Linear Programming,Non-Convex Optimization
+Procurement Cost,900.64261,900.6425735303533
+Inbound Transport Cost,73.531233,73.39367174754334
+Outbound Transport Cost,1017.734612,1017.8723220250496
+Holding Cost,248.215367,248.2153893379298
+Shortage Cost,0.0,0.00012612114413530916
+Total Operating Cost (excluding regularizer),2240.123822,2240.12408276202
+Non-Convex Regularizer,0.0,0.5412977799236649
+Total Objective Value,2240.123822,2240.665380541944

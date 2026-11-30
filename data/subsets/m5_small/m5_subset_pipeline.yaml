@@ -1,0 +1,49 @@
+# Isolated Phase 2 ETL configuration for the real M5 small subset.
+# Every data/output path stays under data/subsets/m5_small/.
+
+raw_data_dir: "data/subsets/m5_small/raw"
+processed_data_dir: "data/subsets/m5_small/processed"
+interim_data_dir: "data/subsets/m5_small/interim"
+report_dir: "data/subsets/m5_small/reports"
+
+sales_validation_file: "sales_train_validation.csv"
+calendar_file: "calendar.csv"
+sell_prices_file: "sell_prices.csv"
+
+spark:
+  app_name: "M5_Small_Subset_ETL"
+  master: "local[2]"
+  driver_host: "127.0.0.1"
+  driver_bind_address: "127.0.0.1"
+  adaptive_enabled: true
+  shuffle_partitions: 8
+  auto_broadcast_join_threshold_mb: 16
+  driver_memory_mb: 1024
+  executor_memory_mb: 1024
+
+unpivot:
+  # 0 is explicitly supported: native single-pass unpivot.
+  # Positive values select chunked unpivot; negative values are rejected.
+  chunk_size: 0
+
+output:
+  compression: "snappy"
+  partition_columns:
+    - "year"
+    - "state_id"
+  sort_within_columns:
+    - "store_id"
+    - "item_id"
+    - "day_index"
+
+expected:
+  sales_long_rows: 61216
+  calendar_rows: 1969
+  sell_prices_rows: 8488
+  num_series: 32
+  num_sales_days: 1913
+  num_calendar_days: 1969
+
+validation:
+  fail_on_missing_price_with_sales: true
+  fail_on_invalid_prices: true

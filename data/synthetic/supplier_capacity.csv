@@ -1,0 +1,4 @@
+supplier_id,daily_capacity_units,lead_time_days
+SUP_1,250,1
+SUP_2,250,2
+SUP_3,250,3

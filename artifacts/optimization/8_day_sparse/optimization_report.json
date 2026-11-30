@@ -1,0 +1,37 @@
+{
+    "project": "Decision-Aware Non-Convex Optimization for Multi-Warehouse Supply Chain Management",
+    "solver": "trust-constr",
+    "method": "Sparse constraints with BFGS Hessian approximation",
+    "horizon_days": 8,
+    "success": true,
+    "message": "`xtol` termination condition is satisfied.",
+    "iterations": 360,
+    "function_evaluations": 351,
+    "optimality": 0.00048828125,
+    "constraint_violation": 2.842170943040401e-14,
+    "execution_time_seconds": 37.662511587142944,
+    "objective_components": {
+        "procurement_cost": 900.6425735303533,
+        "inbound_transport_cost": 73.39367174754334,
+        "outbound_transport_cost": 1017.8723220250496,
+        "holding_cost": 248.2153893379298,
+        "shortage_cost": 0.00012612114413530916,
+        "nonconvex_regularizer": 0.5412977799236649,
+        "weighted_nonconvex_cost": 0.5412977799236649,
+        "total_cost": 2240.665380541944
+    },
+    "validation": {
+        "overall_pass": true,
+        "checks": {
+            "inventory_balance": true,
+            "demand_balance": true,
+            "warehouse_capacity": true,
+            "supplier_capacity": true,
+            "nonnegative_variables": true
+        },
+        "max_inventory_balance_error": 3.552713678800501e-14,
+        "max_demand_balance_error": 1.4210854715202004e-14,
+        "max_warehouse_capacity_violation": 0.0,
+        "max_supplier_capacity_violation": 0.0
+    }
+}
