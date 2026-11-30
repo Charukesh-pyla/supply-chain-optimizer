@@ -1,0 +1,363 @@
+# Decision-Aware Non-Convex Optimization for Multi-Warehouse Supply Chain Management
+
+A data-driven supply-chain decision support system integrating **Big Data Analytics, demand forecasting, simulation, and constrained non-convex optimization** to study multi-warehouse inventory and distribution decisions under demand uncertainty.
+
+## 1. Project Overview
+
+This project develops a multi-warehouse supply-chain optimization framework using historical retail sales data to forecast demand and support inventory, procurement, and distribution decisions.
+
+The system combines:
+
+- **Big Data Analytics:** PySpark-based processing of retail sales, calendar, and pricing data.
+- **Demand Forecasting:** LightGBM forecasting with historical demand features.
+- **Uncertainty Modeling:** Empirical residual-based demand scenarios.
+- **Supply Chain Simulation:** Simulation of procurement, inventory, shipments, and unmet demand.
+- **Non-Convex Optimization:** A constrained optimization model with a non-convex warehouse-utilization regularizer.
+- **LP Comparison:** Comparison against a linear programming baseline.
+- **Visualization:** A Streamlit dashboard for exploring saved experimental results.
+
+## 2. Problem Statement
+
+Supply-chain decisions involve coordinating procurement, inventory allocation, warehouse capacity, and product distribution while demand is uncertain.
+
+Traditional planning approaches may not adequately capture the interaction between demand forecasts, operational constraints, and nonlinear decision preferences.
+
+This project investigates how data-driven demand forecasting and non-convex optimization can be integrated into a multi-warehouse supply-chain decision framework.
+
+## 3. System Architecture
+
+The project follows this workflow:
+
+1. **Data Processing:** Process the selected M5 retail dataset using PySpark.
+2. **Demand Forecasting:** Train a LightGBM model using historical sales and engineered time-series features.
+3. **Demand Scenarios:** Construct low, expected, and high demand scenarios using validation residuals.
+4. **Supply Chain Simulation:** Simulate procurement, inventory movement, warehouse operations, and demand fulfilment.
+5. **Optimization:** Formulate and solve a constrained non-convex optimization problem.
+6. **Evaluation:** Compare the non-convex optimization solution with a linear programming baseline.
+7. **Visualization:** Explore forecasts, simulation results, optimization results, and sensitivity analysis through Streamlit.
+
+## 4. Technologies Used
+
+| Component | Technology |
+|---|---|
+| Programming language | Python 3.11 |
+| Big Data processing | Apache Spark / PySpark |
+| Data manipulation | Pandas, NumPy |
+| Demand forecasting | LightGBM |
+| Optimization | SciPy |
+| Linear programming baseline | SciPy HiGHS |
+| Visualization | Matplotlib, Seaborn, Streamlit, Altair |
+| Model serialization | Joblib |
+| Development environment | VS Code, Jupyter/Google Colab |
+
+## 5. Dataset and Assumptions
+
+### M5 Forecasting Dataset
+
+The project uses a selected subset of the M5 Forecasting dataset.
+
+- 4 stores: CA_1, CA_2, TX_1, WI_1
+- 8 selected products
+- 32 store-product time series
+- 1,913 historical days per series
+- 61,216 historical sales records
+- 28-day forecasting horizon
+
+The selected data includes retail sales, calendar information, and selling prices.
+
+**Important:** The M5 dataset does not provide the complete supplier, warehouse, procurement, transportation, or distribution network required by this project.
+
+Therefore, the supply-chain network and its operational parameters are modeled using synthetic assumptions. The optimization results should be interpreted as results from the constructed experimental network, not as actual Walmart operational decisions.
+
+## 6. Methodology
+
+### 6.1 Big Data Processing
+
+PySpark is used to process and enrich the selected retail sales data by integrating sales, calendar, and price information.
+
+The ETL workflow includes data validation, join checks, key checks, range checks, and output generation.
+
+### 6.2 Demand Forecasting
+
+A LightGBM model forecasts demand using features such as:
+
+- Lag features: 1, 7, 14, and 28 days
+- Rolling means and standard deviations
+- Day index and weekday
+- Month and seasonal features
+- Event and SNAP indicators
+- Store, item, and state identifiers
+
+The model is evaluated against a seasonal-naive baseline using MAE, RMSE, and WAPE.
+
+### 6.3 Demand Uncertainty
+
+Empirical validation residuals are used to construct three demand scenarios:
+
+- Low-demand scenario
+- Expected-demand scenario
+- High-demand scenario
+
+These scenarios provide alternative demand inputs for supply-chain planning. They are empirical scenarios, not guaranteed statistical prediction intervals.
+
+### 6.4 Supply Chain Simulation
+
+The synthetic supply-chain network includes:
+
+- 3 suppliers
+- 3 warehouses
+- 4 retail stores
+- 8 products
+- Supplier lead times and capacity constraints
+- Warehouse storage capacities
+- Procurement and transportation costs
+- Inventory holding costs
+- Shortage penalties
+
+The simulation models procurement, inbound transportation, inventory movement, outbound distribution, and unmet demand.
+
+### 6.5 Non-Convex Optimization
+
+The optimization model determines procurement, shipment, inventory, and shortage decisions subject to operational constraints.
+
+The objective includes:
+
+- Procurement cost
+- Inbound transportation cost
+- Outbound transportation cost
+- Inventory holding cost
+- Shortage cost
+- Non-convex warehouse-utilization regularization
+
+The non-convex regularizer is:
+
+\[
+R(z_{wt}) = (z_{wt}^{2}-\rho^{2})^{2}
+\]
+
+where:
+
+- \(z_{wt}\) is normalized warehouse utilization.
+- \(\rho = 0.45\) is the target utilization parameter.
+
+The regularizer introduces a non-convex component into the objective function.
+
+The optimization problem is solved using SciPy's `trust-constr` method with sparse linear constraints and a BFGS Hessian approximation.
+
+A linear programming formulation is also solved using the HiGHS solver to provide a baseline comparison.
+
+**Note:** The optimization is a non-convex problem. The solver's successful termination does not establish that the global optimum has been found.
+
+## 7. Experimental Results
+
+### Demand Forecasting
+
+| Metric | Seasonal Naive | LightGBM |
+|---|---:|---:|
+| MAE | 7.6942 | 7.5663 |
+| RMSE | 11.4873 | 10.8105 |
+| WAPE | 40.4958% | 39.8226% |
+
+The LightGBM model achieves a modest improvement over the seasonal-naive baseline.
+
+### Supply Chain Simulation
+
+| Metric | Result |
+|---|---:|
+| Total demand | 13,435.14 |
+| Fulfilled demand | 13,295.78 |
+| Unmet demand | 139.37 |
+| Fulfilment rate | 98.96% |
+| Total simulated cost | 42,067.28 |
+
+These values correspond to the 28-day baseline simulation.
+
+### Optimization Results
+
+The non-convex optimization and LP comparison use an 8-day optimization horizon.
+
+| Metric | Linear Programming | Non-Convex Optimization |
+|---|---:|---:|
+| Operating cost (excluding regularizer) | 2,240.1238 | 2,240.1241 |
+| Non-convex regularizer | 0.0000 | 0.5413 |
+| Total objective value | 2,240.1238 | 2,240.6654 |
+
+The operating costs are nearly identical. The non-convex formulation adds the warehouse-utilization regularizer to the objective.
+
+The results demonstrate the implementation and evaluation of the non-convex formulation; they do not establish a substantial operating-cost reduction over the LP baseline.
+
+### Constraint Validation
+
+The optimization solution passed the implemented validation checks:
+
+- Inventory balance
+- Demand balance
+- Warehouse capacity
+- Supplier capacity
+- Non-negative decision variables
+
+## 8. Project Structure
+
+```text
+supply-chain-optimizer/
+│
+├── app.py
+├── configs/
+│   └── supply_chain.yaml
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── subsets/
+│
+├── artifacts/
+│   ├── forecasting/
+│   ├── optimization/
+│   └── simulation/
+│
+├── reports/
+│   ├── forecasting/
+│   ├── optimization/
+│   └── simulation/
+│
+├── scripts/
+│   └── run_m5_etl.py
+│
+├── src/
+│   └── supply_chain_optimizer/
+│       ├── data/
+│       ├── forecasting/
+│       ├── optimization/
+│       └── simulation/
+│
+├── requirements.txt
+├── pyproject.toml
+├── .gitignore
+└── README.md
+```
+
+- `src/` contains the main project implementation.
+- `data/` contains the dataset and processed data.
+- `configs/` contains supply-chain configuration.
+- `artifacts/` contains saved models, outputs, and experimental results.
+- `reports/` contains experiment reports and validation results.
+- `app.py` contains the Streamlit dashboard.
+
+## 9. Installation and Setup
+
+### Prerequisites
+
+- Python 3.11
+- Java JDK 17 (required for the PySpark ETL workflow)
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Vijay-k-1554/supply-chain-optimizer.git
+cd supply-chain-optimizer
+```
+
+### Create a Virtual Environment
+
+**Windows PowerShell:**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+```
+
+If Streamlit or Altair is not included in the installed requirements:
+
+```bash
+pip install streamlit altair
+```
+
+### Configure Java for PySpark
+
+Set `JAVA_HOME` to your JDK 17 installation directory.
+
+Example for Windows PowerShell:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+$env:SPARK_LOCAL_IP = "127.0.0.1"
+```
+
+Adjust the JDK path if your installation directory is different.
+
+## 10. Running the Dashboard
+
+The dashboard displays the saved experimental outputs. It does not automatically retrain the forecasting model or rerun the optimization experiments.
+
+From the project root:
+
+```bash
+streamlit run app.py
+```
+
+Streamlit will provide a local URL, usually:
+
+```text
+http://localhost:8501
+```
+
+### Dashboard Sections
+
+1. Project Overview
+2. Demand Forecasting
+3. Supply Chain Simulation
+4. Optimization Results
+5. Sensitivity Analysis
+
+The dashboard requires the corresponding saved artifacts and reports to be present in the project directory.
+
+## 11. Reproducibility Notes
+
+- Use Python 3.11 for the project environment.
+- Use Java 17 when executing the PySpark ETL workflow.
+- The dashboard reads saved experiment outputs.
+- The complete forecasting and optimization experiments are separate from dashboard execution.
+- The synthetic supply-chain assumptions are defined in the project configuration and supporting data files.
+- Results may vary if the data, configuration, model parameters, or optimization settings are changed.
+
+## 12. Limitations
+
+- The project uses a selected subset of the M5 dataset rather than the complete dataset.
+- Supply-chain network parameters are synthetic assumptions.
+- Forecast scenarios are based on empirical validation residuals.
+- The non-convex solver does not guarantee a global optimum.
+- The optimization and baseline simulation use different time horizons and should not be compared as total-cost equivalents.
+- The non-convex regularizer has a small effect on operating cost in the current experiment.
+
+## 13. Future Work
+
+- Extend the experiments to a larger set of stores and products.
+- Incorporate real supplier and transportation data.
+- Explore alternative non-convex regularization functions.
+- Investigate multi-period stochastic optimization.
+- Evaluate robustness under additional demand scenarios.
+- Explore alternative optimization algorithms and solution-quality comparisons.
+
+## 14. Contributors
+
+Developed as an academic team project integrating Big Data Analytics and Non-Convex Optimization.
+
+## 15. License and Dataset Attribution
+
+This repository is intended for academic and educational use.
+
+The M5 Forecasting dataset is subject to its original terms of use. Users should obtain the dataset from its official source and comply with the applicable competition and dataset licensing conditions before redistributing raw data.
+
+---
+
+**Repository:** https://github.com/Vijay-k-1554/supply-chain-optimizer
