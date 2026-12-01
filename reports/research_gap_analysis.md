@@ -3,33 +3,52 @@ Non-Convex Cost-Balance Regularization
 
 ## 1. Purpose
 
-This analysis assesses the defensible research gap addressed by the final NCO study,
-based on the verification-first literature review in `reports/literature_review_notes.md`.
+This analysis assesses the defensible research gap addressed by the final NCO study, based
+on the verification-first literature review in `reports/literature_review_notes.md` and the
+final research report `reports/final_nco_research_report.md`.
 
-## 2. Established components (supported by verified literature)
+## 2. Classification framework
 
-- Multi-echelon stochastic inventory modeling: de Kok et al. (2018, EJOR).
-- Supply-chain network design under uncertainty: Govindan et al. (2017, EJOR).
-- Robust optimization for inventory: Bertsimas & Thiele (2006, OR).
-- Sustainable SCN design: Eskandarpour et al. (2015, Omega).
-- Multi-objective Pareto generation (ε-constraint): Mavrotas (2009, AMC).
-- M5 retail forecasting benchmarks: Makridakis et al. (2022, IJF).
-- Forecast-error impact on ordering: Trapero et al. (2012, IJPE).
+Findings in this project are classified into three categories:
 
-## 3. Potential gaps
+- **A. Established:** Methods and concepts already demonstrated in prior literature.
+- **B. Potential research gap:** Areas not established by the literature reviewed. This does
+  not claim a universal absence of prior work.
+- **C. Proposed contribution:** The integrated pipeline and selection mechanism proposed by
+  this project.
 
-- Exact integrated pipeline (M5/LightGBM forecasts → multi-warehouse allocation with
-  non-convex utilization-variance regularizer) was not established in the verified set.
-- Cross-warehouse utilization variance as the primary non-convex regularizer in the
-  retail allocation setting was not confirmed.
-- Demand-dependent λ selection rule was not established.
+## 3. Established components (category A)
 
-## 4. Proposed contribution
+- Multi-echelon stochastic inventory optimization is an established research area
+  (`de Kok et al. (2018)`).
+- Supply-chain network design under demand uncertainty is broadly reviewed
+  (`Govindan et al. (2017)`).
+- Robust inventory approaches exist (`Bertsimas and Thiele (2006)`).
+- Pareto / epsilon-constraint generation of Pareto sets is established (`Mavrotas (2009)`).
+- M5 retail forecasting benchmarks and evaluation practices are established
+  (`Makridakis et al. (2022)`).
+- Forecast-error sensitivity in ordering decisions is documented
+  (`Trapero et al. (2012)`, `Abolghasemi et al. (2020)`).
+- Warehouse operations are reviewed (`de Koster et al. (2007)`).
 
-Demand-regime-aware Pareto-based selection of non-convex regularization weights,
-integrated with retail demand forecasting and multi-warehouse inventory allocation.
+## 4. Potential research gap (category B)
 
-## 5. Verdict
+- The exact integrated pipeline (M5 / LightGBM forecasts plus multi-warehouse inventory /
+  procurement optimization with an LP operating-cost baseline and a non-convex cross-warehouse
+  utilization-variance regularizer, followed by Pareto analysis over the regularization weight)
+  was not found established in the verified literature.
+- Demand-dependent, principled selection of the regularization weight (lambda) on the Pareto
+  set was not supported by the verified sources.
 
-Established / potential / proposed classification is used consistently with the
-literature review and final report.
+## 5. Proposed contribution (category C)
+
+- The integrated pipeline and the demand-regime-aware, Pareto-based (normalized-knee)
+  selection of the non-convex regularization weight are proposed here, not claimed novel in
+  the underlying cost + balance trade-off.
+
+## 6. Verdict
+
+The final study contributes an applied decision-support framework built on established
+components, with a proposed demand-regime-aware lambda selection mechanism. The exact
+integrated pipeline and the demand-dependent selection rule should be described as proposed
+rather than established.
