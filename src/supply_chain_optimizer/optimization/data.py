@@ -73,6 +73,15 @@ def prepare_optimization_data(
     products = config["network"]["products"]
 
     # Select planning horizon.
+    if forecasts["date"].isna().any():
+        invalid_rows = forecasts.index[
+            forecasts["date"].isna()
+        ].tolist()[:10]
+        raise ValueError(
+            "Missing date values in forecast rows: "
+            f"{invalid_rows}"
+        )
+
     forecasts["date"] = forecasts["date"].astype(str)
 
     dates = sorted(forecasts["date"].unique())
@@ -88,15 +97,109 @@ def prepare_optimization_data(
         forecasts["date"].isin(dates)
     ].copy()
 
-    # Validate selected demand values.
-    if forecasts[selected_column].isna().any():
+    # Validate identifiers before building the demand tensor.
+    for column in ("store_id", "item_id"):
+        missing_mask = forecasts[column].isna()
+
+        if missing_mask.any():
+            invalid_rows = forecasts.loc[
+                missing_mask, ["date", "store_id", "item_id"]
+            ].head(10)
+            raise ValueError(
+                f"Missing {column} values in forecast rows: "
+                f"{invalid_rows.to_dict('records')}"
+            )
+
+    unknown_stores = sorted(
+        set(forecasts["store_id"]) - set(stores), key=str
+    )
+
+    if unknown_stores:
         raise ValueError(
-            f"Missing values found in {selected_column}"
+            "Forecast contains store_id values not defined in the network "
+            f"configuration: {unknown_stores}"
         )
 
-    if (forecasts[selected_column] < 0).any():
+    unknown_products = sorted(
+        set(forecasts["item_id"]) - set(products), key=str
+    )
+
+    if unknown_products:
         raise ValueError(
-            f"Negative values found in {selected_column}"
+            "Forecast contains item_id values not defined in the network "
+            f"configuration: {unknown_products}"
+        )
+
+    # Reject duplicate (date, store, product) records instead of silently
+    # overwriting one record with another.
+    duplicate_mask = forecasts.duplicated(
+        subset=["date", "store_id", "item_id"], keep=False
+    )
+
+    if duplicate_mask.any():
+        duplicates = forecasts.loc[
+            duplicate_mask,
+            ["date", "store_id", "item_id", selected_column],
+        ].sort_values(["date", "store_id", "item_id"])
+        raise ValueError(
+            "Duplicate (date, store_id, item_id) forecast records found: "
+            f"{duplicates.head(10).to_dict('records')}"
+        )
+
+    # Validate selected demand values (NaN, +/-infinity, non-numeric).
+    demand_values = pd.to_numeric(
+        forecasts[selected_column], errors="coerce"
+    )
+    numeric_values = demand_values.to_numpy(dtype=float)
+    non_finite_mask = ~np.isfinite(numeric_values)
+
+    if non_finite_mask.any():
+        invalid_rows = forecasts.loc[
+            non_finite_mask,
+            ["date", "store_id", "item_id", selected_column],
+        ]
+        raise ValueError(
+            f"Non-finite or non-numeric values found in "
+            f"{selected_column}: "
+            f"{invalid_rows.head(10).to_dict('records')}"
+        )
+
+    negative_mask = numeric_values < 0
+
+    if negative_mask.any():
+        invalid_rows = forecasts.loc[
+            negative_mask,
+            ["date", "store_id", "item_id", selected_column],
+        ]
+        raise ValueError(
+            f"Negative values found in {selected_column}: "
+            f"{invalid_rows.head(10).to_dict('records')}"
+        )
+
+    # Every (date, store, product) combination in the planning horizon must
+    # be present exactly once. Missing combinations are never zero-filled.
+    expected_index = pd.MultiIndex.from_product(
+        [dates, stores, products],
+        names=["date", "store_id", "item_id"],
+    )
+    actual_index = pd.MultiIndex.from_frame(
+        forecasts[["date", "store_id", "item_id"]]
+    )
+    missing_index = expected_index.difference(actual_index)
+
+    if len(missing_index) > 0:
+        missing_records = [
+            {
+                "date": date,
+                "store_id": store,
+                "item_id": item,
+            }
+            for date, store, item in missing_index[:10]
+        ]
+        raise ValueError(
+            f"Missing {len(missing_index)} (date, store_id, item_id) "
+            f"demand combination(s) in {selected_column}; first records: "
+            f"{missing_records}"
         )
 
     # Demand tensor: day x store x product.

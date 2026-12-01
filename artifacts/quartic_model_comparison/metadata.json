@@ -1,0 +1,154 @@
+{
+  "experiment": "quartic_model_comparison",
+  "created_at_utc": "2026-12-01T17:24:24.724448+00:00",
+  "project_root": ".",
+  "horizon_days": 8,
+  "target_utilization": 0.45,
+  "feasibility_tolerance": 1e-06,
+  "solver_tolerance": 1e-06,
+  "max_iterations": 1000,
+  "quartic_weight": 1.0,
+  "scenarios": {
+    "low": {
+      "demand_column": "demand_low",
+      "total_demand": 1916.0088473160895,
+      "fingerprint": "c7c25fb77e2917f247f2a420e22e84bfb227aa7085d3c6fb49cceb27885dfa0d"
+    },
+    "expected": {
+      "demand_column": "demand_expected",
+      "total_demand": 3617.61545456595,
+      "fingerprint": "3233d6ee075522b726049cb6a667b4440b8464b56411ea7f4209c670bcdac4a7"
+    },
+    "high": {
+      "demand_column": "demand_high",
+      "total_demand": 6088.058548507817,
+      "fingerprint": "7758e886a43f6e12f983bcddf412f4d345c942d83518e6d4095d6a5f741d81cf"
+    }
+  },
+  "variance_lambdas": {
+    "low": 50000.0,
+    "expected": 2500.0,
+    "high": 25000.0
+  },
+  "authoritative_results": "experiments/nco_pareto_analysis/results/raw_results/raw_results.csv",
+  "input_fingerprint_checks": [
+    {
+      "scenario": "low",
+      "recorded_fingerprint": "c7c25fb77e2917f247f2a420e22e84bfb227aa7085d3c6fb49cceb27885dfa0d",
+      "current_fingerprint": "c7c25fb77e2917f247f2a420e22e84bfb227aa7085d3c6fb49cceb27885dfa0d",
+      "match": true
+    },
+    {
+      "scenario": "expected",
+      "recorded_fingerprint": "3233d6ee075522b726049cb6a667b4440b8464b56411ea7f4209c670bcdac4a7",
+      "current_fingerprint": "3233d6ee075522b726049cb6a667b4440b8464b56411ea7f4209c670bcdac4a7",
+      "match": true
+    },
+    {
+      "scenario": "high",
+      "recorded_fingerprint": "7758e886a43f6e12f983bcddf412f4d345c942d83518e6d4095d6a5f741d81cf",
+      "current_fingerprint": "7758e886a43f6e12f983bcddf412f4d345c942d83518e6d4095d6a5f741d81cf",
+      "match": true
+    }
+  ],
+  "fresh_run_count": 9,
+  "all_run_count": 42,
+  "counts": {
+    "fresh_lp": 3,
+    "fresh_variance": 3,
+    "fresh_quartic": 3,
+    "authoritative_variance_grid": 36
+  },
+  "feasibility": {
+    "all_fresh_feasible": true,
+    "all_fresh_solver_success": true,
+    "all_fresh_accepted": true,
+    "max_equality_violation": 1.7122713667428407e-12,
+    "max_inequality_violation": 2.842170943040401e-14,
+    "minimum_variable": -3.4147508862607156e-09,
+    "max_procurement_beyond_horizon": 0.0
+  },
+  "cross_checks": {
+    "all_pass": true,
+    "rows": [
+      {
+        "scenario": "low",
+        "comparison": "LP fresh vs 39-run LP",
+        "saved_run": "LP",
+        "fresh_operating_cost": 833.000943961172,
+        "saved_operating_cost": 833.000943961172,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 0.0013906799068033244,
+        "saved_variance": 0.0013906799068033,
+        "variance_delta": 2.45029690981724e-17,
+        "pass": true
+      },
+      {
+        "scenario": "low",
+        "comparison": "Variance fresh vs 39-run selected run",
+        "saved_run": "NCO_lambda_50000",
+        "fresh_operating_cost": 859.4566379592474,
+        "saved_operating_cost": 859.4566379592474,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 0.0005571853195065525,
+        "saved_variance": 0.0005571853195065,
+        "variance_delta": 5.2475385148298415e-17,
+        "pass": true
+      },
+      {
+        "scenario": "expected",
+        "comparison": "LP fresh vs 39-run LP",
+        "saved_run": "LP",
+        "fresh_operating_cost": 2240.1238221605577,
+        "saved_operating_cost": 2240.1238221605577,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 0.00019848032001144178,
+        "saved_variance": 0.0001984803200114,
+        "variance_delta": 4.176888869500406e-17,
+        "pass": true
+      },
+      {
+        "scenario": "expected",
+        "comparison": "Variance fresh vs 39-run selected run",
+        "saved_run": "NCO_lambda_2500",
+        "fresh_operating_cost": 2240.124080252234,
+        "saved_operating_cost": 2240.124080252234,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 4.5441044463033916e-05,
+        "saved_variance": 4.544104446303392e-05,
+        "variance_delta": -6.776263578034403e-21,
+        "pass": true
+      },
+      {
+        "scenario": "high",
+        "comparison": "LP fresh vs 39-run LP",
+        "saved_run": "LP",
+        "fresh_operating_cost": 14865.569882881107,
+        "saved_operating_cost": 14865.569882881107,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 0.002443096565259249,
+        "saved_variance": 0.0024430965652592,
+        "variance_delta": 4.90059381963448e-17,
+        "pass": true
+      },
+      {
+        "scenario": "high",
+        "comparison": "Variance fresh vs 39-run selected run",
+        "saved_run": "NCO_lambda_25000",
+        "fresh_operating_cost": 14879.342404295994,
+        "saved_operating_cost": 14879.342404295994,
+        "operating_cost_delta": 0.0,
+        "fresh_variance": 0.0008327666585543839,
+        "saved_variance": 0.0008327666585543,
+        "variance_delta": 8.380882793312949e-17,
+        "pass": true
+      }
+    ]
+  },
+  "notes": [
+    "The quartic model is non-convex; results are local solutions, not global optima.",
+    "Operating cost excludes the model-specific regularizer.",
+    "The 39-run variance results are copied unchanged.",
+    "The summary represents the variance model by the lambda selected by criterion E in the existing experiment."
+  ]
+}

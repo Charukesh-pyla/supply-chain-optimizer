@@ -1,5 +1,5 @@
 # Research Gap Analysis: Demand Forecasting, Multi-Warehouse Allocation, and
-Non-Convex Cost-Balance Regularization
+Cost-Balance Regularization
 
 ## 1. Purpose
 
@@ -34,17 +34,19 @@ Findings in this project are classified into three categories:
 ## 4. Potential research gap (category B)
 
 - The exact integrated pipeline (M5 / LightGBM forecasts plus multi-warehouse inventory /
-  procurement optimization with an LP operating-cost baseline and a non-convex cross-warehouse
+  procurement optimization with an LP operating-cost baseline and a **convex** cross-warehouse
   utilization-variance regularizer, followed by Pareto analysis over the regularization weight)
-  was not found established in the verified literature.
-- Demand-dependent, principled selection of the regularization weight (lambda) on the Pareto
-  set was not supported by the verified sources.
+  was not found established in the verified literature. The project also evaluates a separate
+  non-convex quartic utilization-target regularizer.
+- Demand-dependent, principled selection of the variance regularization weight (lambda) on the
+  Pareto set was not supported by the verified sources.
 
 ## 5. Proposed contribution (category C)
 
 - The integrated pipeline and the demand-regime-aware, Pareto-based (normalized-knee)
-  selection of the non-convex regularization weight are proposed here, not claimed novel in
-  the underlying cost + balance trade-off.
+  selection of the convex variance-regularization weight are proposed here, not claimed novel
+  in the underlying cost + balance trade-off. The quartic model is a separate production
+  formulation, not part of the variance-weight selection claim.
 
 ## 6. Verdict
 

@@ -1,10 +1,12 @@
 # Literature review notes (verification-first)
 
-**Project context:** Decision-Aware Non-Convex Optimization for Multi-Warehouse Supply
-Chain Management Under Demand Uncertainty, integrating retail demand forecasting (M5 /
+**Project context:** Decision-Aware Optimization for Multi-Warehouse Supply Chain
+Management Under Demand Uncertainty, integrating retail demand forecasting (M5 /
 LightGBM), multi-warehouse inventory / procurement optimization, a linear-programming
-operating-cost baseline, and a non-convex cross-warehouse utilization-variance regularizer
-with Pareto analysis over a regularization weight (lambda).
+operating-cost baseline, a **convex** cross-warehouse utilization-variance regularizer
+with Pareto analysis over a regularization weight (lambda), and a separate **non-convex**
+quartic utilization-target regularizer. The variance and quartic regularizers are
+different objectives and are not treated interchangeably in this document.
 
 **Scope of this document:** academic / credible sources located via web search and verified
 by fetching a publisher page, DOI landing / metadata (Crossref / OpenAlex), or official pages
@@ -12,7 +14,7 @@ as recorded per entry. Only items verified this way are listed in the numbered b
 Sources not verifiable are placed in "Unverified candidates - do not cite".
 
 **Critical stance (no overclaiming):** The stated trade-off shape (operating cost vs.
-utilization / imbalance penalty, including a non-convex quadratic variance-like regularizer
+utilization / imbalance penalty, including a convex quadratic variance-like regularizer
 explored via Pareto / lambda sweeps) is not presented here as novel in the abstract;
 novelty / defensibility must be assessed carefully (see Final assessment).
 
@@ -66,7 +68,7 @@ novelty / defensibility must be assessed carefully (see Final assessment).
 
 - **de Koster, Le-Duc, and Roodbergen (2007, European Journal of Operational Research)** as
   described under thematic area 1. No verified paper in this collected set formulates
-  cross-warehouse utilization variance as the main non-convex regularizer in the exact way the
+  cross-warehouse utilization variance as the main convex regularizer in the exact way the
   project states. Status: potential gap requiring further investigation.
 
 ### 5) Non-convex optimization in supply-chain or inventory management (verified, indirect)
@@ -110,9 +112,9 @@ The table below compares the verified literature against this project. Columns:
 
 | # | Paper and year | Research problem | Methodology | Dataset / application domain | Main contribution | Limitation relevant to our project | How our project differs |
 |---|---|---|---|---|---|---|---|
-| [1] | de Kok et al. (2018) | Stochastic multi-echelon inventory modeling | Typology and literature review | Multi-echelon inventory | Maps modeling choices / structures | Not a single algorithmic solution for one retail multi-warehouse instance | Solves a specific multi-warehouse retail allocation with LP baseline and non-convex variance regularizer |
-| [2] | Govindan et al. (2017) | Supply chain network design under uncertainty | Comprehensive literature review | Supply-chain network design | Reviews modeling approaches (stochastic, robust, fuzzy) | Review-level, not a solution for the cost + utilization trade-off | Uses specific LP operating-cost baseline and non-convex utilization-variance regularizer with Pareto over lambda |
-| [3] | Bertsimas and Thiele (2006) | Inventory control under uncertainty | Robust optimization (uncertainty sets) | Inventory | Robust approach to inventory theory | Robust, not non-convex variance penalty | Uses non-convex cross-warehouse utilization-variance regularizer with Pareto over lambda |
+| [1] | de Kok et al. (2018) | Stochastic multi-echelon inventory modeling | Typology and literature review | Multi-echelon inventory | Maps modeling choices / structures | Not a single algorithmic solution for one retail multi-warehouse instance | Solves a specific multi-warehouse retail allocation with LP baseline and convex variance regularizer |
+| [2] | Govindan et al. (2017) | Supply chain network design under uncertainty | Comprehensive literature review | Supply-chain network design | Reviews modeling approaches (stochastic, robust, fuzzy) | Review-level, not a solution for the cost + utilization trade-off | Uses specific LP operating-cost baseline and convex utilization-variance regularizer with Pareto over lambda |
+| [3] | Bertsimas and Thiele (2006) | Inventory control under uncertainty | Robust optimization (uncertainty sets) | Inventory | Robust approach to inventory theory | Robust, not convex variance penalty | Uses convex cross-warehouse utilization-variance regularizer with Pareto over lambda |
 | [4] | Eskandarpour et al. (2015) | Sustainable supply chain network design | Optimization-oriented review | Sustainable SCN | Reviews economic / environmental / social aspects | Sustainability focus, not cost + utilization balance | Cost + utilization-variance trade-off |
 | [5] | Makridakis et al. (2022) | Retail demand forecasting accuracy | Competition results | M5 retail forecasting benchmark | Benchmark accuracy results | Accuracy competition only | Integrates M5-style forecasts into optimization pipeline |
 | [6] | Makridakis et al. (2022) | Retail demand forecasting uncertainty | Competition results | M5 retail forecasting benchmark | Probabilistic benchmark results | Uncertainty competition only | Uses empirical validation residuals as demand scenarios |
@@ -223,8 +225,9 @@ proceedings page is verified; it is not part of the final numbered verified bibl
 ## Final assessment (defensibility of the stated contribution)
 
 **Proposed contribution (verbatim intent):** Demand-dependent Pareto-based selection of
-non-convex regularization weights, integrated with retail demand forecasting and
-multi-warehouse inventory allocation.
+convex variance-regularization weights, integrated with retail demand forecasting and
+multi-warehouse inventory allocation. The non-convex quartic model is a separate
+production formulation and is not part of this variance-weight selection claim.
 
 - **Established components (supported by verified sources above):** retail benchmarks and
   evaluation practices exist via M5 ([5], [6]); multi-objective Pareto generation via
@@ -234,13 +237,13 @@ multi-warehouse inventory allocation.
   are reviewed ([11]).
 - **Not established by verified sources here (requires evidence or reframing):** (i) the exact
   integrated pipeline (M5 / LightGBM forecasts plus multi-warehouse inventory / procurement
-  optimization with an LP operating-cost baseline + non-convex cross-warehouse utilization-
+  optimization with an LP operating-cost baseline + convex cross-warehouse utilization-
   variance regularizer) as a published standard method; (ii) a demand-dependent rule for
   selecting lambda on the Pareto set (vs. static choice, business rule, or post-hoc sweep) -
   no verified paper in this set states such a rule.
 - **Recommendation (honest):** Present the work as an applied decision-support framework that
   combines established forecasting (M5 / LightGBM practice) with a transparent cost vs.
-  utilization-balance scalarization (including a non-convex variance regularizer) and
+  utilization-balance scalarization (including a convex variance regularizer) and
   scenario / demand-dependent Pareto / lambda selection criteria that are defined in this
   project. Avoid claiming general novelty of the cost + utilization-variance trade-off in
   supply chain; instead position the contribution on the specific formulation, the integration

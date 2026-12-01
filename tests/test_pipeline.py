@@ -10,10 +10,12 @@ read-only and do not run the full non-convex optimisation.
 
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -247,4 +249,147 @@ def test_negative_decision_variables_flagged(data, lp_solution):
             data["lead_times"],
             data["warehouse_capacities"],
             data["supplier_daily_capacity"],
+        )
+
+
+# ---------------------------------------------------------------------------
+# Demand-input validation regression tests.
+#
+# Each test builds a small copy of the project's trusted inputs, mutates only
+# the forecast file, and checks that prepare_optimization_data rejects the
+# invalid input instead of silently zero-filling or overwriting records.
+# ---------------------------------------------------------------------------
+
+
+def _copy_project_inputs(tmp_path, mutate_forecasts=None):
+    """Copy the minimal read-only inputs into a temporary project root."""
+
+    root = tmp_path / "project"
+    (root / "configs").mkdir(parents=True)
+    (root / "artifacts" / "forecasting").mkdir(parents=True)
+    (root / "data" / "synthetic").mkdir(parents=True)
+
+    shutil.copy(
+        PROJECT_ROOT / "configs" / "supply_chain.yaml",
+        root / "configs" / "supply_chain.yaml",
+    )
+
+    for name in (
+        "initial_inventory.csv",
+        "supplier_product_costs.csv",
+        "supplier_capacity.csv",
+    ):
+        shutil.copy(
+            PROJECT_ROOT / "data" / "synthetic" / name,
+            root / "data" / "synthetic" / name,
+        )
+
+    forecasts = pd.read_csv(
+        PROJECT_ROOT / "artifacts" / "forecasting"
+        / "future_demand_forecasts.csv"
+    )
+
+    if mutate_forecasts is not None:
+        forecasts = mutate_forecasts(forecasts)
+
+    forecasts.to_csv(
+        root / "artifacts" / "forecasting"
+        / "future_demand_forecasts.csv",
+        index=False,
+    )
+
+    return root
+
+
+def test_complete_demand_input_is_accepted(tmp_path):
+    root = _copy_project_inputs(tmp_path)
+
+    result = prepare_optimization_data(
+        root, horizon_days=8, demand_scenario="expected"
+    )
+
+    assert result["demand"].shape == (8, 4, 8)
+    assert np.isfinite(result["demand"]).all()
+    assert (result["demand"] >= 0).all()
+
+
+def test_missing_demand_combination_is_rejected(tmp_path):
+    root = _copy_project_inputs(
+        tmp_path, lambda frame: frame.drop(index=0)
+    )
+
+    with pytest.raises(ValueError, match="Missing .*demand combination"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
+        )
+
+
+def test_duplicate_demand_record_is_rejected(tmp_path):
+    def duplicate_first_row(frame):
+        return pd.concat(
+            [frame, frame.iloc[[0]]], ignore_index=True
+        )
+
+    root = _copy_project_inputs(tmp_path, duplicate_first_row)
+
+    with pytest.raises(ValueError, match="Duplicate"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
+        )
+
+
+@pytest.mark.parametrize("invalid_value", [np.nan, np.inf, -np.inf])
+def test_non_finite_demand_is_rejected(tmp_path, invalid_value):
+    def set_invalid_value(frame):
+        frame = frame.copy()
+        frame.loc[0, "demand_expected"] = invalid_value
+        return frame
+
+    root = _copy_project_inputs(tmp_path, set_invalid_value)
+
+    with pytest.raises(ValueError, match="Non-finite"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
+        )
+
+
+def test_negative_demand_is_rejected(tmp_path):
+    def set_negative_value(frame):
+        frame = frame.copy()
+        frame.loc[0, "demand_expected"] = -1.0
+        return frame
+
+    root = _copy_project_inputs(tmp_path, set_negative_value)
+
+    with pytest.raises(ValueError, match="Negative"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
+        )
+
+
+def test_unknown_store_identifier_is_rejected(tmp_path):
+    def set_unknown_store(frame):
+        frame = frame.copy()
+        frame.loc[0, "store_id"] = "UNKNOWN_STORE"
+        return frame
+
+    root = _copy_project_inputs(tmp_path, set_unknown_store)
+
+    with pytest.raises(ValueError, match="not defined"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
+        )
+
+
+def test_missing_store_identifier_is_rejected(tmp_path):
+    def set_missing_store(frame):
+        frame = frame.copy()
+        frame.loc[0, "store_id"] = np.nan
+        return frame
+
+    root = _copy_project_inputs(tmp_path, set_missing_store)
+
+    with pytest.raises(ValueError, match="Missing store_id"):
+        prepare_optimization_data(
+            root, horizon_days=8, demand_scenario="expected"
         )

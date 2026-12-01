@@ -13,6 +13,16 @@
   fixed; `pytest` added.
 - Unit/integration tests added under `tests/`; all passing.
 - Final plots built into `artifacts/final_report/plots/`; SHA-256 manifest recorded.
+- Corrected model labeling: the 39-run experiment uses a convex cross-warehouse
+  variance penalty; the non-convex quartic utilization-target model is a separate
+  experiment.
+- Added strict optimizer demand validation (missing combinations, duplicates,
+  non-finite values, negative values, unknown/missing identifiers) with regression
+  tests.
+- Added `configs/data_pipeline.yaml` as the default ETL configuration and documented
+  the Windows Hadoop requirement.
+- Added the LP vs convex-variance vs quartic comparison under
+  `artifacts/quartic_model_comparison/`.
 
 ## Status
 

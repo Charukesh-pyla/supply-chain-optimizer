@@ -1,6 +1,6 @@
-# Decision-Aware Non-Convex Optimization for Multi-Warehouse Supply Chain Management
+# Decision-Aware Optimization for Multi-Warehouse Supply Chain Management
 
-A data-driven supply-chain decision support system integrating **Big Data Analytics, demand forecasting, simulation, and constrained non-convex optimization** to study multi-warehouse inventory and distribution decisions under demand uncertainty.
+A data-driven supply-chain decision support system integrating **Big Data Analytics, demand forecasting, simulation, and constrained convex/non-convex optimization** to study multi-warehouse inventory and distribution decisions under demand uncertainty.
 
 ## 1. Project Overview
 
@@ -12,7 +12,8 @@ The system combines:
 - **Demand Forecasting:** LightGBM forecasting with historical demand features.
 - **Uncertainty Modeling:** Empirical residual-based demand scenarios.
 - **Supply Chain Simulation:** Simulation of procurement, inventory, shipments, and unmet demand.
-- **Non-Convex Optimization:** A constrained optimization model with a non-convex warehouse-utilization regularizer.
+- **Convex Variance Pareto Study:** A 39-run sweep over a convex cross-warehouse utilization-variance penalty, with demand-dependent lambda selection.
+- **Non-Convex Optimization:** A separate constrained model with a non-convex quartic warehouse-utilization regularizer.
 - **LP Comparison:** Comparison against a linear programming baseline.
 - **Visualization:** A Streamlit dashboard for exploring saved experimental results.
 
@@ -22,7 +23,7 @@ Supply-chain decisions involve coordinating procurement, inventory allocation, w
 
 Traditional planning approaches may not adequately capture the interaction between demand forecasts, operational constraints, and nonlinear decision preferences.
 
-This project investigates how data-driven demand forecasting and non-convex optimization can be integrated into a multi-warehouse supply-chain decision framework.
+This project investigates how data-driven demand forecasting and constrained optimization can be integrated into a multi-warehouse supply-chain decision framework.
 
 ## 3. System Architecture
 
@@ -32,8 +33,8 @@ The project follows this workflow:
 2. **Demand Forecasting:** Train a LightGBM model using historical sales and engineered time-series features.
 3. **Demand Scenarios:** Construct low, expected, and high demand scenarios using validation residuals.
 4. **Supply Chain Simulation:** Simulate procurement, inventory movement, warehouse operations, and demand fulfilment.
-5. **Optimization:** Formulate and solve a constrained non-convex optimization problem.
-6. **Evaluation:** Compare the non-convex optimization solution with a linear programming baseline.
+5. **Optimization:** Formulate and solve constrained optimization problems (convex variance and non-convex quartic).
+6. **Evaluation:** Compare the regularized models with a linear programming baseline.
 7. **Visualization:** Explore forecasts, simulation results, optimization results, and sensitivity analysis through Streamlit.
 
 ## 4. Technologies Used
@@ -116,9 +117,19 @@ The synthetic supply-chain network includes:
 
 The simulation models procurement, inbound transportation, inventory movement, outbound distribution, and unmet demand.
 
-### 6.5 Non-Convex Optimization
+### 6.5 Optimization Models
 
 The optimization model determines procurement, shipment, inventory, and shortage decisions subject to operational constraints.
+
+Two regularized formulations are evaluated:
+
+1. **Convex cross-warehouse variance model (39-run Pareto study).** The penalty is
+   `lambda * mean_t Var_w(utilization[w, t])`, which is convex in inventory for
+   `lambda >= 0`. It encourages warehouses to share utilization evenly.
+2. **Non-convex quartic utilization-target model (separate comparison).** The penalty is
+   `w * sum_{w,t} (utilization[w, t]^2 - rho^2)^2`, with target `rho = 0.45`. It
+   penalizes deviation from an absolute utilization level rather than imbalance
+   between warehouses.
 
 The objective includes:
 
@@ -127,9 +138,9 @@ The objective includes:
 - Outbound transportation cost
 - Inventory holding cost
 - Shortage cost
-- Non-convex warehouse-utilization regularization
+- A utilization regularizer (convex variance or non-convex quartic, depending on the model)
 
-The non-convex regularizer is:
+The non-convex quartic regularizer is:
 
 \[
 R(z_{wt}) = (z_{wt}^{2}-\rho^{2})^{2}
@@ -174,7 +185,7 @@ These values correspond to the 28-day baseline simulation.
 
 ### Optimization Results
 
-The non-convex optimization and LP comparison use an 8-day optimization horizon.
+The quartic non-convex model and LP comparison use an 8-day optimization horizon.
 
 | Metric | Linear Programming | Non-Convex Optimization |
 |---|---:|---:|
@@ -186,7 +197,16 @@ The operating costs are nearly identical. The non-convex formulation adds the wa
 
 The results demonstrate the implementation and evaluation of the non-convex formulation; they do not establish a substantial operating-cost reduction over the LP baseline.
 
-The LP solution is the operating-cost optimum of the linear model. The NCO was never claimed to beat the LP on operating cost. The NCO is a local solution of a non-convex problem; no global optimality is claimed.
+The LP solution is the operating-cost optimum of the linear model. The quartic NCO was never claimed to beat the LP on operating cost. It is a local solution of a non-convex problem; no global optimality is claimed.
+
+**Important distinction:** the table above is the **quartic non-convex** model
+(`sum (utilization^2 - 0.45^2)^2`, weight 1.0). The separate 39-run Pareto study
+uses a **convex cross-warehouse variance** regularizer
+(`mean_t Var_w(utilization)`), which is a different objective. A three-model
+comparison (LP, convex variance, quartic) is saved in
+`artifacts/quartic_model_comparison/`. At its default weight, the quartic model
+did not consistently reduce cross-warehouse variance; see that directory's
+`README.md` for the measured values.
 
 Final validation artifacts and reports: `artifacts/final_experiment_validation/`, `artifacts/final_report/`, `reports/`.
 
@@ -207,7 +227,8 @@ supply-chain-optimizer/
 │
 ├── app.py
 ├── configs/
-│   └── supply_chain.yaml
+│   ├── supply_chain.yaml
+│   └── data_pipeline.yaml
 │
 ├── data/
 │   ├── raw/
@@ -219,10 +240,12 @@ supply-chain-optimizer/
 │   ├── optimization/
 │   ├── simulation/
 │   ├── final_experiment_validation/
+│   ├── quartic_model_comparison/
 │   └── final_report/
 │
 ├── experiments/
 │   ├── nco_pareto_analysis/
+│   ├── quartic_model_comparison/
 │   ├── final_validation/
 │   ├── high_demand_nco_improvement/
 │   └── nco_balance_validation/
@@ -314,6 +337,12 @@ $env:SPARK_LOCAL_IP = "127.0.0.1"
 
 Adjust the JDK path if your installation directory is different.
 
+On Windows, PySpark also needs Hadoop's `winutils.exe` and `hadoop.dll` to launch
+and write Parquet outputs. Set `HADOOP_HOME` to a directory that contains
+`bin\winutils.exe` and `bin\hadoop.dll`, and add `%HADOOP_HOME%\bin` to `PATH`.
+The Hadoop 3.4.x build matches this project's PySpark 4.0.5. If the files are
+missing, Spark fails before the pipeline starts.
+
 ## 10. Running the Dashboard
 
 The dashboard displays the saved experimental outputs. It does not automatically retrain the forecasting model or rerun the optimization experiments.
@@ -344,6 +373,22 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 
 - Use Python 3.11 for the project environment.
 - Use Java 17 when executing the PySpark ETL workflow.
+- Run the bundled M5 subset ETL from the project root with:
+
+  ```bash
+  python scripts/run_m5_etl.py
+  ```
+
+  The default configuration is `configs/data_pipeline.yaml`, which reads the
+  bundled raw files under `data/subsets/m5_small/raw/` and writes to
+  `data/subsets/m5_small/processed/`. To use an explicit configuration:
+
+  ```bash
+  python scripts/run_m5_etl.py --config configs/data_pipeline.yaml
+  ```
+
+  `configs/supply_chain.yaml` is the optimization configuration and is not an
+  ETL configuration.
 - The dashboard reads saved experiment outputs.
 - The complete forecasting and optimization experiments are separate from dashboard execution.
 - The synthetic supply-chain assumptions are defined in the project configuration and supporting data files.
@@ -369,7 +414,8 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 
 ## 14. Final Validation, Reports, and Final Figures
 
-- Final validation package: `artifacts/final_experiment_validation/` (39 runs, 0 failures, all VALID; Pareto flags verified; percent recomputation diffs 0; plot series 33/33 exact).
+- Final validation package: `artifacts/final_experiment_validation/` (39 convex-variance runs, 0 failures, all VALID; Pareto flags verified; percent recomputation diffs 0; plot series 33/33 exact).
+- Quartic model comparison: `artifacts/quartic_model_comparison/` (LP vs convex variance vs quartic on the same 8-day inputs; comparison CSV, cross-checks, metadata, solver logs, three plots).
 - Final research report: `reports/final_nco_research_report.md` (45-section structure).
 - Final experiment summary: `reports/experiment_summary.md`.
 - Research gap analysis: `reports/research_gap_analysis.md`.
@@ -380,7 +426,7 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 
 ## 15. Contributors
 
-Developed as an academic team project integrating Big Data Analytics and Non-Convex Optimization.
+Developed as an academic team project integrating Big Data Analytics and convex/non-convex optimization.
 
 ## 16. License and Dataset Attribution
 
