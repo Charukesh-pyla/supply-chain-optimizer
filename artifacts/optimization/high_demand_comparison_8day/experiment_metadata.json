@@ -1,0 +1,8 @@
+{
+    "scenario": "high",
+    "horizon_days": 8,
+    "total_demand": 6088.058548507817,
+    "nco_regularization_weight": 1.0,
+    "target_utilization": 0.45,
+    "comparison_directory": "C:\\Users\\vijay\\Desktop\\BDA\\supply-chain-optimizer\\artifacts\\optimization\\high_demand_comparison_8day"
+}

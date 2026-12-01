@@ -7,7 +7,7 @@ from supply_chain_optimizer.simulation.rebalanced_simulator import (
     RebalancedSupplyChainSimulator
 )
 
-root = Path("/content/supply-chain-optimizer")
+root = Path(__file__).resolve().parent
 output_dir = root / "artifacts" / "simulation"
 output_dir.mkdir(parents=True, exist_ok=True)
 

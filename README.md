@@ -186,6 +186,10 @@ The operating costs are nearly identical. The non-convex formulation adds the wa
 
 The results demonstrate the implementation and evaluation of the non-convex formulation; they do not establish a substantial operating-cost reduction over the LP baseline.
 
+The LP solution is the operating-cost optimum of the linear model. The NCO was never claimed to beat the LP on operating cost. The NCO is a local solution of a non-convex problem; no global optimality is claimed.
+
+Final validation artifacts and reports: `artifacts/final_experiment_validation/`, `artifacts/final_report/`, `reports/`.
+
 ### Constraint Validation
 
 The optimization solution passed the implemented validation checks:
@@ -213,12 +217,25 @@ supply-chain-optimizer/
 ├── artifacts/
 │   ├── forecasting/
 │   ├── optimization/
-│   └── simulation/
+│   ├── simulation/
+│   ├── final_experiment_validation/
+│   └── final_report/
+│
+├── experiments/
+│   ├── nco_pareto_analysis/
+│   ├── final_validation/
+│   ├── high_demand_nco_improvement/
+│   └── nco_balance_validation/
 │
 ├── reports/
+│   ├── final_results/
 │   ├── forecasting/
-│   ├── optimization/
-│   └── simulation/
+│   ├── final_nco_research_report.md
+│   ├── experiment_summary.md
+│   ├── research_gap_analysis.md
+│   ├── reproducibility_guide.md
+│   ├── final_quality_check.md
+│   └── final_audit.md
 │
 ├── scripts/
 │   └── run_m5_etl.py
@@ -229,6 +246,8 @@ supply-chain-optimizer/
 │       ├── forecasting/
 │       ├── optimization/
 │       └── simulation/
+│
+├── tests/
 │
 ├── requirements.txt
 ├── pyproject.toml
@@ -333,7 +352,7 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 ## 12. Limitations
 
 - The project uses a selected subset of the M5 dataset rather than the complete dataset.
-- Supply-chain network parameters are synthetic assumptions.
+- Supply-chain network parameters are synthetic assumptions; they are not real Walmart operational data.
 - Forecast scenarios are based on empirical validation residuals.
 - The non-convex solver does not guarantee a global optimum.
 - The optimization and baseline simulation use different time horizons and should not be compared as total-cost equivalents.
@@ -348,11 +367,22 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 - Evaluate robustness under additional demand scenarios.
 - Explore alternative optimization algorithms and solution-quality comparisons.
 
-## 14. Contributors
+## 14. Final Validation, Reports, and Final Figures
+
+- Final validation package: `artifacts/final_experiment_validation/` (39 runs, 0 failures, all VALID; Pareto flags verified; percent recomputation diffs 0; plot series 33/33 exact).
+- Final research report: `reports/final_nco_research_report.md` (45-section structure).
+- Final experiment summary: `reports/experiment_summary.md`.
+- Research gap analysis: `reports/research_gap_analysis.md`.
+- Reproducibility guide: `reports/reproducibility_guide.md`.
+- Final quality check: `reports/final_quality_check.md`.
+- Final audit: `reports/final_audit.md`.
+- Final figures: 15 publication-quality plots in `artifacts/final_report/plots/` with SHA-256 manifest in `artifacts/final_report/tables/final_plot_manifest.csv`.
+
+## 15. Contributors
 
 Developed as an academic team project integrating Big Data Analytics and Non-Convex Optimization.
 
-## 15. License and Dataset Attribution
+## 16. License and Dataset Attribution
 
 This repository is intended for academic and educational use.
 

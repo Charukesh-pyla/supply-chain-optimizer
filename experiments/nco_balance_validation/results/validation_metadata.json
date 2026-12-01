@@ -1,0 +1,605 @@
+{
+    "purpose": "Validate the claim that load-balancing NCO improves warehouse balance with a very small operating-cost increase.",
+    "horizon_days": 8,
+    "scenarios": [
+        "low",
+        "expected",
+        "high"
+    ],
+    "weights": [
+        1000.0,
+        10000.0,
+        100000.0,
+        1000000.0
+    ],
+    "target_utilization": 0.45,
+    "max_iterations": 1000,
+    "solver_tolerance": 1e-06,
+    "feasibility_tolerance": 1e-06,
+    "gradient_tolerance": 0.0001,
+    "lp_warm_start_used": true,
+    "production_objective_modified": false,
+    "decision_thresholds": {
+        "cost_increase_pct": 0.1,
+        "variance_reduction_pct": 10.0,
+        "shortage_units": 0.001
+    },
+    "scenarios_detail": {
+        "low": {
+            "fingerprint": "1600e5e1f15849f2344ca9c6ea6009a5f2f0ad6f2f3f0c925fdd91d0927aa4ef",
+            "total_demand": 1916.0088473160895,
+            "network": {
+                "suppliers": 3,
+                "warehouses": 3,
+                "stores": 4,
+                "products": 8,
+                "days": 8
+            },
+            "lp_baseline": {
+                "accepted": true,
+                "operating_cost": 833.000943961172,
+                "total_shortage": 0.0,
+                "fulfilment_rate_percent": 100.0,
+                "mean_cross_warehouse_variance": 0.0013906799068033244,
+                "utilization_target_mae": 0.12944977182655396,
+                "iterations": 198,
+                "runtime_seconds": 0.013886000029742718
+            },
+            "gradient_checks": [
+                {
+                    "weight": 1000.0,
+                    "checks": 20,
+                    "max_relative_error": 7.708862252014947e-08,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 10000.0,
+                    "checks": 20,
+                    "max_relative_error": 6.927823685207168e-08,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 100000.0,
+                    "checks": 20,
+                    "max_relative_error": 6.512472060238306e-08,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 1000000.0,
+                    "checks": 20,
+                    "max_relative_error": 2.5390181690454483e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                }
+            ],
+            "validation": {
+                "LP baseline": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 1916.0088473160895,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 2.842170943040401e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 2.842170943040401e-14,
+                    "max_demand_balance_error": 0.0,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 1916.0088473160895,
+                    "minimum_variable": -5.3179174845163326e-08,
+                    "max_equality_violation": 1.6075791879170172e-11,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 1.6075791879170172e-11,
+                    "max_demand_balance_error": 2.3305801732931286e-12,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=10000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 1916.0088473160895,
+                    "minimum_variable": -5.184644393381007e-08,
+                    "max_equality_violation": 1.6470380614919122e-11,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 1.6470380614919122e-11,
+                    "max_demand_balance_error": 2.4016344468691386e-12,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=100000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 1916.0088473160895,
+                    "minimum_variable": -1.888953582318447e-13,
+                    "max_equality_violation": 7.105427357601002e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 7.105427357601002e-14,
+                    "max_demand_balance_error": 7.105427357601002e-15,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1e+06": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 1916.0088473160895,
+                    "minimum_variable": -2.8013560026573727e-16,
+                    "max_equality_violation": 1.2434497875801753e-13,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 1.2434497875801753e-13,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                }
+            },
+            "summary": {
+                "scenario": "low",
+                "lp_operating_cost": 833.000943961172,
+                "lp_variance": 0.0013906799068033244,
+                "lp_utilization_mae": 0.12944977182655396,
+                "n_nco_valid": 4,
+                "n_meaningful": 0,
+                "any_balance_improvement": true,
+                "best_meaningful_weight": NaN,
+                "best_meaningful_cost_increase_pct": NaN,
+                "best_meaningful_variance_reduction_pct": NaN,
+                "best_low_cost_weight": 10000.0,
+                "best_low_cost_increase_pct": 0.00010340415343333016,
+                "best_low_cost_variance_reduction_pct": 7.268317022546869,
+                "best_balance_weight": 1000000.0,
+                "max_variance_reduction_pct": 99.64044761911661,
+                "max_cost_increase_pct": 10.810874858140581
+            }
+        },
+        "expected": {
+            "fingerprint": "679cdb0577375b577a2314038ce9a52af4ee0ef23ca9ece8823e9edce8220de9",
+            "total_demand": 3617.61545456595,
+            "network": {
+                "suppliers": 3,
+                "warehouses": 3,
+                "stores": 4,
+                "products": 8,
+                "days": 8
+            },
+            "lp_baseline": {
+                "accepted": true,
+                "operating_cost": 2240.1238221605577,
+                "total_shortage": 0.0,
+                "fulfilment_rate_percent": 100.0,
+                "mean_cross_warehouse_variance": 0.00019848032001144178,
+                "utilization_target_mae": 0.24406352846093302,
+                "iterations": 490,
+                "runtime_seconds": 0.013069899985566735
+            },
+            "gradient_checks": [
+                {
+                    "weight": 1000.0,
+                    "checks": 20,
+                    "max_relative_error": 2.1261564186678128e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 10000.0,
+                    "checks": 20,
+                    "max_relative_error": 1.7058385580123736e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 100000.0,
+                    "checks": 20,
+                    "max_relative_error": 1.5149306070369462e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 1000000.0,
+                    "checks": 20,
+                    "max_relative_error": 2.008455339819193e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                }
+            ],
+            "validation": {
+                "LP baseline": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 3617.61545456595,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 2.842170943040401e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 2.842170943040401e-14,
+                    "max_demand_balance_error": 0.0,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 3617.61545456595,
+                    "minimum_variable": -5.2170664331004313e-14,
+                    "max_equality_violation": 4.263256414560601e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 4.263256414560601e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=10000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 3617.61545456595,
+                    "minimum_variable": -7.986018508462535e-14,
+                    "max_equality_violation": 5.684341886080802e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 5.684341886080802e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=100000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 3617.61545456595,
+                    "minimum_variable": -6.325733767073706e-15,
+                    "max_equality_violation": 5.684341886080802e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 5.684341886080802e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1e+06": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 3617.61545456595,
+                    "minimum_variable": -4.9088116020004055e-19,
+                    "max_equality_violation": 2.0605739337042905e-13,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 2.0605739337042905e-13,
+                    "max_demand_balance_error": 2.1316282072803006e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                }
+            },
+            "summary": {
+                "scenario": "expected",
+                "lp_operating_cost": 2240.1238221605577,
+                "lp_variance": 0.00019848032001144178,
+                "lp_utilization_mae": 0.24406352846093302,
+                "n_nco_valid": 4,
+                "n_meaningful": 4,
+                "any_balance_improvement": true,
+                "best_meaningful_weight": 1000.0,
+                "best_meaningful_cost_increase_pct": 1.1535712649962673e-05,
+                "best_meaningful_variance_reduction_pct": 77.10423337057244,
+                "best_low_cost_weight": 1000.0,
+                "best_low_cost_increase_pct": 1.1535712649962673e-05,
+                "best_low_cost_variance_reduction_pct": 77.10423337057244,
+                "best_balance_weight": 1000000.0,
+                "max_variance_reduction_pct": 99.98544920885412,
+                "max_cost_increase_pct": 0.0810605484620972
+            }
+        },
+        "high": {
+            "fingerprint": "375b04f44677e2903367d0a9fd78a0c731a08ed41390385dc6466c507f372c97",
+            "total_demand": 6088.058548507817,
+            "network": {
+                "suppliers": 3,
+                "warehouses": 3,
+                "stores": 4,
+                "products": 8,
+                "days": 8
+            },
+            "lp_baseline": {
+                "accepted": true,
+                "operating_cost": 14865.569882881107,
+                "total_shortage": 0.0,
+                "fulfilment_rate_percent": 100.0,
+                "mean_cross_warehouse_variance": 0.002443096565259249,
+                "utilization_target_mae": 0.2965888587205719,
+                "iterations": 754,
+                "runtime_seconds": 0.016839199932292104
+            },
+            "gradient_checks": [
+                {
+                    "weight": 1000.0,
+                    "checks": 20,
+                    "max_relative_error": 7.63668355420466e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 10000.0,
+                    "checks": 20,
+                    "max_relative_error": 6.189843871767797e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 100000.0,
+                    "checks": 20,
+                    "max_relative_error": 8.878418595315019e-07,
+                    "passed": true,
+                    "tolerance": 0.0001
+                },
+                {
+                    "weight": 1000000.0,
+                    "checks": 20,
+                    "max_relative_error": 1.48045364767313e-06,
+                    "passed": true,
+                    "tolerance": 0.0001
+                }
+            ],
+            "validation": {
+                "LP baseline": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 6088.058548507817,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 2.842170943040401e-14,
+                    "max_inequality_violation": 2.842170943040401e-14,
+                    "max_inventory_balance_error": 2.842170943040401e-14,
+                    "max_demand_balance_error": 0.0,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 2.842170943040401e-14,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 6088.058548507817,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 4.973799150320701e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 4.973799150320701e-14,
+                    "max_demand_balance_error": 2.842170943040401e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=10000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 6088.058548507817,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 4.263256414560601e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 4.263256414560601e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=100000": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 6088.058548507817,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 4.973799150320701e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 4.973799150320701e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                },
+                "NCO balance w=1e+06": {
+                    "checks": {
+                        "finite_variables": true,
+                        "nonnegative_variables": true,
+                        "inventory_balance": true,
+                        "demand_balance": true,
+                        "warehouse_capacity": true,
+                        "supplier_capacity": true,
+                        "procurement_within_horizon": true
+                    },
+                    "overall_pass": true,
+                    "total_demand": 6088.058548507817,
+                    "minimum_variable": 0.0,
+                    "max_equality_violation": 4.263256414560601e-14,
+                    "max_inequality_violation": 0.0,
+                    "max_inventory_balance_error": 4.263256414560601e-14,
+                    "max_demand_balance_error": 1.4210854715202004e-14,
+                    "max_warehouse_capacity_violation": 0.0,
+                    "max_supplier_capacity_violation": 0.0,
+                    "max_procurement_beyond_horizon": 0.0
+                }
+            },
+            "summary": {
+                "scenario": "high",
+                "lp_operating_cost": 14865.569882881107,
+                "lp_variance": 0.002443096565259249,
+                "lp_utilization_mae": 0.2965888587205719,
+                "n_nco_valid": 4,
+                "n_meaningful": 2,
+                "any_balance_improvement": true,
+                "best_meaningful_weight": 1000.0,
+                "best_meaningful_cost_increase_pct": 9.360758956560327e-06,
+                "best_meaningful_variance_reduction_pct": 10.14957041137371,
+                "best_low_cost_weight": 1000.0,
+                "best_low_cost_increase_pct": 9.360758956560327e-06,
+                "best_low_cost_variance_reduction_pct": 10.14957041137371,
+                "best_balance_weight": 1000000.0,
+                "max_variance_reduction_pct": 99.8967549099384,
+                "max_cost_increase_pct": 0.5180744091402419
+            }
+        }
+    },
+    "analysis": {
+        "weight_stats": [
+            {
+                "weight": 1000.0,
+                "n_scenarios": 3,
+                "n_meaningful": 2,
+                "n_improving": 3,
+                "mean_cost_increase_pct": 4.166004100662185e-05,
+                "max_cost_increase_pct": 0.00010408365141334254,
+                "mean_variance_reduction_pct": 31.507151918407104
+            },
+            {
+                "weight": 10000.0,
+                "n_scenarios": 3,
+                "n_meaningful": 2,
+                "n_improving": 3,
+                "mean_cost_increase_pct": 0.01063126875419776,
+                "max_cost_increase_pct": 0.03173213579550302,
+                "mean_variance_reduction_pct": 42.96967617575896
+            },
+            {
+                "weight": 100000.0,
+                "n_scenarios": 3,
+                "n_meaningful": 1,
+                "n_improving": 3,
+                "mean_cost_increase_pct": 2.177800216340501,
+                "max_cost_increase_pct": 6.143490120505643,
+                "mean_variance_reduction_pct": 92.87735623758427
+            },
+            {
+                "weight": 1000000.0,
+                "n_scenarios": 3,
+                "n_meaningful": 1,
+                "n_improving": 3,
+                "mean_cost_increase_pct": 3.8033366052476403,
+                "max_cost_increase_pct": 10.810874858140581,
+                "mean_variance_reduction_pct": 99.84088391263639
+            }
+        ],
+        "recommended_weight": 10000.0,
+        "responses": {
+            "q1": "Partially. Every scenario has at least one valid run with lower cross-warehouse variance than LP, but the improvement is not large enough at an acceptable cost in every scenario: low (0 qualifying weights), expected (4 qualifying weights), high (2 qualifying weights). The direction is consistent; the magnitude is not.",
+            "q2": "Weight 10000 gives the best measured balance between operating cost and variance among weights that stay under the 0.1% cost cap in every scenario. Its mean operating-cost increase is +0.0106% (worst case +0.0317%), with mean variance reduction +42.97%. It meets the \u226510% reduction threshold in 2 of 3 scenarios. Lower weights are cheaper but deliver less balance; higher weights breach the cost cap in at least one scenario. This is a trade-off choice, not a universal optimum.",
+            "q3": "The improvement is meaningful only in the balance dimension. Across all valid NCO runs the operating cost change ranges from +0.000009% to +10.810875% versus LP; no run lowered operating cost below LP, which is expected because LP is optimal for the unchanged linear cost model. The claim that NCO is 'better than LP' overall is not supported. The narrower claim about warehouse balance must be judged per scenario using the threshold table.",
+            "q4": "The evidence supports only a conditional contribution. The direction of the balance effect is consistent, but the pre-defined magnitude/cost threshold is not met in every scenario. Any claim should be explicitly scoped to the scenarios where the threshold is met, with the trade-off reported rather than hidden.",
+            "q5": "Limitations: one fixed network and cost configuration; an 8-day optimization horizon; a single deterministic realization per demand scenario; LP-derived local warm starts; no out-of-sample or rolling-horizon test; in-sample weight selection over a coarse grid; the variance metric measures cross-warehouse spread, not service fairness or downstream customer impact; reported fulfilment rates are rounded to 100% in some runs despite sub-0.01-unit numerical shortage residue; and solver termination tolerances may leave small optimality gaps."
+        }
+    }
+}

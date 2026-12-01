@@ -1,0 +1,133 @@
+{
+    "purpose": "High-demand NCO experiment with feasible LP warm start and strict feasibility gating.",
+    "demand_scenario": "high",
+    "horizon_days": 8,
+    "total_demand": 6088.058548507817,
+    "target_utilization": 0.45,
+    "max_iterations": 1000,
+    "solver_tolerance": 1e-06,
+    "feasibility_tolerance": 1e-06,
+    "regularization_weights": [
+        0.1,
+        1.0,
+        10.0
+    ],
+    "lp_warm_start_used": true,
+    "previous_high_demand_failure": {
+        "script": "scripts/run_high_demand_comparison.py",
+        "solver": "trust-constr",
+        "lp_warm_start_used": false,
+        "max_iterations": 500,
+        "solver_success": false,
+        "solver_message": "The maximum number of function evaluations is exceeded.",
+        "constraint_violation": 3517.9999580490517,
+        "reported_total_shortage": -2668.9060090264393,
+        "reported_operating_cost": -35582.28686338831,
+        "explanation": "The previous high-demand NCO run started from the trivial zero-procurement initial solution, which is infeasible when high demand must be met, and it used only 500 iterations. It then reported the non-converged point as an NCO result. The result contained large constraint violations and negative shortage/cost values, so it was invalid."
+    },
+    "lp_baseline": {
+        "accepted": true,
+        "operating_cost": 14865.569882881107,
+        "total_shortage": 0.0,
+        "fulfilment_rate_percent": 100.0,
+        "runtime_seconds": 0.0185869000852108,
+        "iterations": 754
+    },
+    "rejected_or_failed_runs": [],
+    "validation": {
+        "LP baseline": {
+            "checks": {
+                "finite_variables": true,
+                "nonnegative_variables": true,
+                "inventory_balance": true,
+                "demand_balance": true,
+                "warehouse_capacity": true,
+                "supplier_capacity": true,
+                "procurement_within_horizon": true
+            },
+            "overall_pass": true,
+            "total_demand": 6088.058548507817,
+            "minimum_variable": 0.0,
+            "max_equality_violation": 2.842170943040401e-14,
+            "max_inequality_violation": 2.842170943040401e-14,
+            "max_inventory_balance_error": 2.842170943040401e-14,
+            "max_demand_balance_error": 0.0,
+            "max_warehouse_capacity_violation": 0.0,
+            "max_supplier_capacity_violation": 2.842170943040401e-14,
+            "max_procurement_beyond_horizon": 0.0
+        },
+        "NCO w=0.1": {
+            "checks": {
+                "finite_variables": true,
+                "nonnegative_variables": true,
+                "inventory_balance": true,
+                "demand_balance": true,
+                "warehouse_capacity": true,
+                "supplier_capacity": true,
+                "procurement_within_horizon": true
+            },
+            "overall_pass": true,
+            "total_demand": 6088.058548507817,
+            "minimum_variable": 0.0,
+            "max_equality_violation": 6.394884621840902e-14,
+            "max_inequality_violation": 0.0,
+            "max_inventory_balance_error": 6.394884621840902e-14,
+            "max_demand_balance_error": 1.4210854715202004e-14,
+            "max_warehouse_capacity_violation": 0.0,
+            "max_supplier_capacity_violation": 0.0,
+            "max_procurement_beyond_horizon": 0.0
+        },
+        "NCO w=1": {
+            "checks": {
+                "finite_variables": true,
+                "nonnegative_variables": true,
+                "inventory_balance": true,
+                "demand_balance": true,
+                "warehouse_capacity": true,
+                "supplier_capacity": true,
+                "procurement_within_horizon": true
+            },
+            "overall_pass": true,
+            "total_demand": 6088.058548507817,
+            "minimum_variable": 0.0,
+            "max_equality_violation": 4.263256414560601e-14,
+            "max_inequality_violation": 0.0,
+            "max_inventory_balance_error": 4.263256414560601e-14,
+            "max_demand_balance_error": 1.4210854715202004e-14,
+            "max_warehouse_capacity_violation": 0.0,
+            "max_supplier_capacity_violation": 0.0,
+            "max_procurement_beyond_horizon": 0.0
+        },
+        "NCO w=10": {
+            "checks": {
+                "finite_variables": true,
+                "nonnegative_variables": true,
+                "inventory_balance": true,
+                "demand_balance": true,
+                "warehouse_capacity": true,
+                "supplier_capacity": true,
+                "procurement_within_horizon": true
+            },
+            "overall_pass": true,
+            "total_demand": 6088.058548507817,
+            "minimum_variable": 0.0,
+            "max_equality_violation": 4.263256414560601e-14,
+            "max_inequality_violation": 0.0,
+            "max_inventory_balance_error": 4.263256414560601e-14,
+            "max_demand_balance_error": 2.842170943040401e-14,
+            "max_warehouse_capacity_violation": 0.0,
+            "max_supplier_capacity_violation": 0.0,
+            "max_procurement_beyond_horizon": 0.0
+        }
+    },
+    "output_files": [
+        "high_demand_experiment_results.csv",
+        "high_demand_valid_comparison.csv",
+        "high_demand_warehouse_utilization.csv",
+        "high_demand_experiment_metadata.json",
+        "high_demand_experiment_report.md",
+        "nco_weight_0.1_solver.log",
+        "nco_weight_1_solver.log",
+        "nco_weight_10_solver.log"
+    ]
+}

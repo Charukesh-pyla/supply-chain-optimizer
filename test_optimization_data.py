@@ -3,7 +3,9 @@ from supply_chain_optimizer.optimization.data import (
     prepare_optimization_data
 )
 
-root = "/content/supply-chain-optimizer"
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
 
 data = prepare_optimization_data(root, horizon_days=3)
 

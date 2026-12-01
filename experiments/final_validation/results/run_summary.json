@@ -1,0 +1,9 @@
+{
+  "robustness_runs": 156,
+  "robustness_valid": 156,
+  "robustness_invalid": 0,
+  "network_runs": 39,
+  "network_valid": 39,
+  "network_invalid": 0,
+  "runtime_seconds": 736.8589802999049
+}

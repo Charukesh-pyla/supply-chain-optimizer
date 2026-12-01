@@ -6,7 +6,7 @@ import numpy as np
 
 from scipy.optimize import minimize
 
-root = Path("/content/supply-chain-optimizer")
+root = Path(__file__).resolve().parent
 
 print("=" * 65)
 print("OPTIMIZATION ENVIRONMENT")

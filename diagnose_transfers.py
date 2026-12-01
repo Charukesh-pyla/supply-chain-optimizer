@@ -2,7 +2,7 @@
 from pathlib import Path
 import pandas as pd
 
-root = Path("/content/supply-chain-optimizer/artifacts/simulation")
+root = Path(__file__).resolve().parent / "artifacts" / "simulation"
 
 transfers = pd.read_csv(root / "rebalanced_transfers.csv")
 shortages = pd.read_csv(root / "rebalanced_shortages.csv")

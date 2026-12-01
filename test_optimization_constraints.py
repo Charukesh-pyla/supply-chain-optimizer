@@ -10,7 +10,9 @@ from supply_chain_optimizer.optimization.constraints import (
     validate_decision_variables
 )
 
-root = "/content/supply-chain-optimizer"
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
 
 data = prepare_optimization_data(root, horizon_days=3)
 

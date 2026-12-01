@@ -1,0 +1,392 @@
+{
+  "experiment": "nco_pareto_analysis",
+  "created_at_utc": "2026-12-01T10:33:08.069240+00:00",
+  "project_root": "C:\\Users\\vijay\\Desktop\\BDA\\supply-chain-optimizer",
+  "horizon_days": 8,
+  "target_utilization": 0.45,
+  "max_iterations": 1000,
+  "solver_tolerance": 1e-06,
+  "feasibility_tolerance": 1e-06,
+  "lambdas": [
+    100.0,
+    500.0,
+    1000.0,
+    2500.0,
+    5000.0,
+    10000.0,
+    25000.0,
+    50000.0,
+    100000.0,
+    250000.0,
+    500000.0,
+    1000000.0
+  ],
+  "scenarios": {
+    "low": {
+      "demand_column": "demand_low",
+      "total_demand": 1916.0088473160895,
+      "fingerprint": "c7c25fb77e2917f247f2a420e22e84bfb227aa7085d3c6fb49cceb27885dfa0d"
+    },
+    "expected": {
+      "demand_column": "demand_expected",
+      "total_demand": 3617.61545456595,
+      "fingerprint": "3233d6ee075522b726049cb6a667b4440b8464b56411ea7f4209c670bcdac4a7"
+    },
+    "high": {
+      "demand_column": "demand_high",
+      "total_demand": 6088.058548507817,
+      "fingerprint": "7758e886a43f6e12f983bcddf412f4d345c942d83518e6d4095d6a5f741d81cf"
+    }
+  },
+  "network": {
+    "suppliers": 3,
+    "warehouses": 3,
+    "stores": 4,
+    "products": 8,
+    "days": 8
+  },
+  "gradient_checks": [
+    {
+      "scenario": "low",
+      "lambda_value": 100.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.1803415433941922e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.1258050234067007e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 1000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.1504461906036711e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 2500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.1245807483850623e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 5000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 8.729175925842325e-08,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 10000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 9.952535373614069e-08,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 25000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.2950398705496857e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 50000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.0634206633330923e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 100000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.5183787899220036e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 250000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.6396224966630513e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 500000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.5865662134073588e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "lambda_value": 1000000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 2.175938414172851e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 100.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 4.2159773813374435e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.052402977807289e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 1000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.594888985485045e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 2500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.189923005013362e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 5000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 2.692914131789681e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 10000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.955399057118612e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 25000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 2.770378110389382e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 50000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.2164225993031037e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 100000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.955399057118612e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 250000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.261634482359943e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 500000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.3523996007325807e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "expected",
+      "lambda_value": 1000000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 3.913359251095372e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 100.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 8.124208685823808e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 8.279130067102847e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 1000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 7.63668355420466e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 2500.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 9.903545230387223e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 5000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 9.608313985172423e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 10000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 6.555928848683834e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 25000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 6.555928848683834e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 50000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 7.21866496659413e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 100000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 9.937271631121902e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 250000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.1128408864413686e-06,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 500000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 7.223964605118649e-07,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "lambda_value": 1000000.0,
+      "checks": 40,
+      "points_checked": "lp_solution|perturbed",
+      "max_relative_error": 1.7533184711772283e-06,
+      "tolerance": 0.0001,
+      "passed": true
+    }
+  ],
+  "counts": {
+    "raw_runs": 39,
+    "valid_runs": 39,
+    "rejected_or_failed_runs": 0,
+    "accepted_lp_runs": 3,
+    "accepted_nco_runs": 36
+  },
+  "pareto_verification": {
+    "n_issues": 0,
+    "issues": []
+  },
+  "selection_criteria": {
+    "A": "Minimum additional operating cost among NCO runs.",
+    "B": "Maximum variance reduction among NCO runs.",
+    "C": "Maximum variance reduction among NCO runs with cost increase <= 0.1%.",
+    "D": "Maximum variance reduction among NCO runs with cost increase <= 0.5%.",
+    "E": "Minimum normalized L1 distance to the utopia point on the combined Pareto frontier."
+  }
+}

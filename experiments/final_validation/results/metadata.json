@@ -1,0 +1,195 @@
+{
+  "experiment": "final_validation_additional_experiments",
+  "created_at_utc": "2026-12-01T11:39:47.900638+00:00",
+  "horizon_days": 8,
+  "solver": "SciPy trust-constr, BFGS Hessian, sparse linear constraints",
+  "lp_solver": "SciPy HiGHS",
+  "solver_tolerance": 1e-06,
+  "feasibility_tolerance": 1e-06,
+  "max_iterations": 1000,
+  "target_utilization": 0.45,
+  "lambdas": [
+    100.0,
+    500.0,
+    1000.0,
+    2500.0,
+    5000.0,
+    10000.0,
+    25000.0,
+    50000.0,
+    100000.0,
+    250000.0,
+    500000.0,
+    1000000.0
+  ],
+  "robustness": {
+    "design": "Mean-zero bootstrap of empirical LightGBM validation residuals added to each deterministic scenario demand cell, clipped at zero.",
+    "realizations_per_scenario": 4,
+    "seed_base": 20261201,
+    "residual_count": 896,
+    "residual_std": 9.663707749434105,
+    "realizations": [
+      {
+        "scenario": "low",
+        "realization": 0,
+        "seed": 20261201,
+        "base_total_demand": 1916.0088473160895,
+        "perturbed_total_demand": 2605.7345894440896,
+        "demand_fingerprint": "6baac69937171d903c137b211e1b877be9531364d849a72ffd19c836f063703f",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "low",
+        "realization": 1,
+        "seed": 20261202,
+        "base_total_demand": 1916.0088473160895,
+        "perturbed_total_demand": 2659.7294525474026,
+        "demand_fingerprint": "26a5c597ea378c95c225b5105f6abe120d11a353aeaa4ec8a4819fce5daf513a",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "low",
+        "realization": 2,
+        "seed": 20261203,
+        "base_total_demand": 1916.0088473160895,
+        "perturbed_total_demand": 2600.110287376285,
+        "demand_fingerprint": "635398189f2456408847147494d637dad283b001bb32a08ee2e91d4fef265d25",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "low",
+        "realization": 3,
+        "seed": 20261204,
+        "base_total_demand": 1916.0088473160895,
+        "perturbed_total_demand": 2720.6930335263332,
+        "demand_fingerprint": "1aeefc0b7332d87e9fca2dc15a3cee7fb5958b912ec6ec0f56fd671b020c2596",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "expected",
+        "realization": 0,
+        "seed": 20261301,
+        "base_total_demand": 3617.61545456595,
+        "perturbed_total_demand": 4012.5347021552107,
+        "demand_fingerprint": "d3b3a3902586fc8f11e1ece5018be67956332ad8f66bdfb3b5a96c09ff4476cc",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "expected",
+        "realization": 1,
+        "seed": 20261302,
+        "base_total_demand": 3617.61545456595,
+        "perturbed_total_demand": 4097.419418364409,
+        "demand_fingerprint": "b536f0f58fa501400b002d8651d9c7b262566566ef359aa896a3619fa3d106c8",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "expected",
+        "realization": 2,
+        "seed": 20261303,
+        "base_total_demand": 3617.61545456595,
+        "perturbed_total_demand": 4170.672051302969,
+        "demand_fingerprint": "f271c496a69ef46c4313d5122b51ccba681eb429cb5d6545429e1bac97cc7efd",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "expected",
+        "realization": 3,
+        "seed": 20261304,
+        "base_total_demand": 3617.61545456595,
+        "perturbed_total_demand": 3974.8081347034095,
+        "demand_fingerprint": "e56ca6da42f90c2e8397880dab76ca35c35e64af2f04e84620f3fe3ab444b6f6",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "high",
+        "realization": 0,
+        "seed": 20261401,
+        "base_total_demand": 6088.058548507817,
+        "perturbed_total_demand": 6272.703110726807,
+        "demand_fingerprint": "e6611fa239fd387490ba5bb69e98ab32ac937878cafb5a33466395e89e02b140",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "high",
+        "realization": 1,
+        "seed": 20261402,
+        "base_total_demand": 6088.058548507817,
+        "perturbed_total_demand": 5983.708502970934,
+        "demand_fingerprint": "a1e98e709d5cb07e81b2d7b0fc31f27161ce5bd02f027a206cfb2e6181c098b1",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "high",
+        "realization": 2,
+        "seed": 20261403,
+        "base_total_demand": 6088.058548507817,
+        "perturbed_total_demand": 6254.343904019583,
+        "demand_fingerprint": "9bd269b2440a4362584674fcb7172fab6a82c866155b2335eaa3370efe4453d8",
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "scenario": "high",
+        "realization": 3,
+        "seed": 20261404,
+        "base_total_demand": 6088.058548507817,
+        "perturbed_total_demand": 6289.794311182545,
+        "demand_fingerprint": "177f01f05b576ac70398ccc89cdbe7f16ec3c4458afea133218a03d5ed2e2b86",
+        "n_valid": 13,
+        "n_runs": 13
+      }
+    ]
+  },
+  "network_variants": {
+    "design": "Controlled capacity multipliers on the expected-demand 8-day problem; one constructed network, not real-world validation.",
+    "variants": [
+      {
+        "variant": "warehouse_capacity_up_1p25",
+        "changed_parameter": "warehouse",
+        "capacity_multiplier": 1.25,
+        "changed_values": {
+          "WH_A": 3750.0,
+          "WH_B": 3125.0,
+          "WH_C": 2500.0
+        },
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "variant": "warehouse_capacity_down_0p80",
+        "changed_parameter": "warehouse",
+        "capacity_multiplier": 0.8,
+        "changed_values": {
+          "WH_A": 2400.0,
+          "WH_B": 2000.0,
+          "WH_C": 1600.0
+        },
+        "n_valid": 13,
+        "n_runs": 13
+      },
+      {
+        "variant": "supplier_capacity_down_0p75",
+        "changed_parameter": "supplier",
+        "capacity_multiplier": 0.75,
+        "changed_values": {
+          "SUP_1": 187.5,
+          "SUP_2": 187.5,
+          "SUP_3": 187.5
+        },
+        "n_valid": 13,
+        "n_runs": 13
+      }
+    ]
+  }
+}

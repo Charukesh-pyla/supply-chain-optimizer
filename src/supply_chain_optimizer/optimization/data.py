@@ -1,16 +1,35 @@
 
 from pathlib import Path
+
 import yaml
 import pandas as pd
 import numpy as np
 
 
-def prepare_optimization_data(project_root, horizon_days=3):
+DEMAND_SCENARIOS = {
+    "low": "demand_low",
+    "expected": "demand_expected",
+    "high": "demand_high",
+}
 
+
+def prepare_optimization_data(
+    project_root,
+    horizon_days=3,
+    demand_scenario="expected",
+):
     root = Path(project_root)
 
     if horizon_days < 1:
         raise ValueError("horizon_days must be at least 1")
+
+    if demand_scenario not in DEMAND_SCENARIOS:
+        raise ValueError(
+            f"Invalid demand scenario: {demand_scenario}. "
+            f"Choose from {list(DEMAND_SCENARIOS.keys())}"
+        )
+
+    selected_column = DEMAND_SCENARIOS[demand_scenario]
 
     # Load configuration and operational inputs.
     with open(root / "configs/supply_chain.yaml") as f:
@@ -32,46 +51,78 @@ def prepare_optimization_data(project_root, horizon_days=3):
         root / "data/synthetic/supplier_capacity.csv"
     )
 
+    # Validate forecast columns.
+    required_columns = {
+        "date",
+        "store_id",
+        "item_id",
+        selected_column,
+    }
+
+    missing_columns = required_columns - set(forecasts.columns)
+
+    if missing_columns:
+        raise ValueError(
+            f"Forecast file is missing columns: {missing_columns}"
+        )
+
     # Network dimensions.
     suppliers = config["network"]["suppliers"]
     warehouses = list(config["warehouses"].keys())
     stores = config["network"]["stores"]
     products = config["network"]["products"]
 
-    dates = sorted(forecasts["date"].astype(str).unique())
+    # Select planning horizon.
+    forecasts["date"] = forecasts["date"].astype(str)
+
+    dates = sorted(forecasts["date"].unique())
 
     if horizon_days > len(dates):
-        raise ValueError("Requested horizon exceeds available forecast days")
+        raise ValueError(
+            "Requested horizon exceeds available forecast days"
+        )
 
     dates = dates[:horizon_days]
-
-    forecasts["date"] = forecasts["date"].astype(str)
 
     forecasts = forecasts[
         forecasts["date"].isin(dates)
     ].copy()
 
+    # Validate selected demand values.
+    if forecasts[selected_column].isna().any():
+        raise ValueError(
+            f"Missing values found in {selected_column}"
+        )
+
+    if (forecasts[selected_column] < 0).any():
+        raise ValueError(
+            f"Negative values found in {selected_column}"
+        )
+
     # Demand tensor: day x store x product.
     demand = np.zeros(
         (horizon_days, len(stores), len(products)),
-        dtype=float
+        dtype=float,
     )
 
     store_index = {v: i for i, v in enumerate(stores)}
     product_index = {v: i for i, v in enumerate(products)}
+    date_index = {v: i for i, v in enumerate(dates)}
 
     for row in forecasts.itertuples():
 
-        t = dates.index(str(row.date))
+        t = date_index[str(row.date)]
         r = store_index[row.store_id]
         p = product_index[row.item_id]
 
-        demand[t, r, p] = float(row.demand_expected)
+        demand[t, r, p] = float(
+            getattr(row, selected_column)
+        )
 
     # Initial inventory tensor: warehouse x product.
     inventory = np.zeros(
         (len(warehouses), len(products)),
-        dtype=float
+        dtype=float,
     )
 
     warehouse_index = {v: i for i, v in enumerate(warehouses)}
@@ -117,7 +168,7 @@ def prepare_optimization_data(project_root, horizon_days=3):
             procurement_cost[s, p] = float(
                 supplier_costs.loc[
                     (supplier, product),
-                    "unit_procurement_cost"
+                    "unit_procurement_cost",
                 ]
             )
 
@@ -153,6 +204,7 @@ def prepare_optimization_data(project_root, horizon_days=3):
         "dates": dates,
         "horizon_days": horizon_days,
         "demand": demand,
+        "demand_scenario": demand_scenario,
         "initial_inventory": inventory,
         "lead_times": lead_times,
         "supplier_daily_capacity": daily_supplier_capacity,
@@ -165,16 +217,19 @@ def prepare_optimization_data(project_root, horizon_days=3):
         ),
         "shortage_penalty": float(
             config["costs"]["shortage_penalty_per_unit"]
-        )
+        ),
     }
 
     # Basic dimensional and value checks.
     assert demand.shape == (
-        horizon_days, len(stores), len(products)
+        horizon_days,
+        len(stores),
+        len(products),
     )
 
     assert inventory.shape == (
-        len(warehouses), len(products)
+        len(warehouses),
+        len(products),
     )
 
     assert np.all(demand >= 0)
