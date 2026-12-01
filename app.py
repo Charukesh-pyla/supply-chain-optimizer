@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import sys
 
 import pandas as pd
 import streamlit as st
@@ -12,9 +13,19 @@ import altair as alt
 
 ROOT = Path(__file__).resolve().parent
 
+sys.path.insert(0, str(ROOT / "src"))
+
+from supply_chain_optimizer.optimization.quartic_study import (  # noqa: E402
+    INITIALIZATION_LABELS,
+    available_weights,
+    filter_quartic_runs,
+    load_quartic_study,
+)
+
 FORECAST_DIR = ROOT / "artifacts" / "forecasting"
 SIMULATION_DIR = ROOT / "artifacts" / "simulation"
 OPTIMIZATION_DIR = ROOT / "artifacts" / "optimization" / "8_day_sparse"
+QUARTIC_STUDY_DIR = ROOT / "artifacts" / "quartic_study"
 
 TABLE_DIR = ROOT / "reports" / "final_results" / "tables"
 FIGURE_DIR = ROOT / "reports" / "final_results" / "figures"
@@ -72,6 +83,12 @@ def show_metric(label, value, help_text=None):
     st.metric(label, value, help=help_text)
 
 
+def as_flag(value):
+    """Convert a CSV flag that may contain NaN into a bool."""
+
+    return bool(value) if pd.notna(value) else False
+
+
 # ============================================================
 # LOAD SAVED EXPERIMENT RESULTS
 # ============================================================
@@ -119,6 +136,18 @@ model_comparison = load_csv(
     TABLE_DIR / "forecasting_model_comparison.csv"
 )
 
+try:
+    quartic_study_data = load_quartic_study(QUARTIC_STUDY_DIR)
+except Exception as error:  # noqa: BLE001
+    quartic_study_data = {
+        "all_runs": None,
+        "summary": None,
+        "solver_diagnostics": None,
+        "three_model_comparison": None,
+        "metadata": None,
+    }
+    st.warning(f"Could not load the quartic study artifacts: {error}")
+
 
 # ============================================================
 # SIDEBAR NAVIGATION
@@ -135,6 +164,7 @@ page = st.sidebar.radio(
         "Supply Chain Simulation",
         "Optimization Results",
         "Sensitivity Analysis",
+        "Quartic Study",
     ],
 )
 
@@ -786,6 +816,374 @@ elif page == "Sensitivity Analysis":
 
     else:
         show_missing("regularization_sensitivity.csv")
+
+
+# ============================================================
+# 6. QUARTIC STUDY
+# ============================================================
+
+elif page == "Quartic Study":
+
+    st.title("🎯 Quartic Study")
+
+    st.markdown(
+        """
+        The quartic model penalizes deviations from the 45% warehouse
+        utilization target:
+
+        \[
+        R(u)=(u^2-0.45^2)^2
+        \]
+
+        It is a genuinely non-convex objective because
+        \(R''(u)=12u^2-4(0.45)^2\) is negative for
+        \(0 \\leq u < 0.45/\\sqrt{3} \\approx 0.2598\).
+        Every reported solution is a local trust-constr solution, not a
+        global optimum.
+        """
+    )
+
+    all_runs = quartic_study_data["all_runs"]
+    summary = quartic_study_data["summary"]
+    comparison = quartic_study_data["three_model_comparison"]
+    metadata = quartic_study_data["metadata"]
+
+    if all_runs is None:
+        show_missing(
+            "artifacts/quartic_study/quartic_all_runs.csv"
+        )
+        st.info(
+            "Run `python experiments/quartic_study/"
+            "run_quartic_study.py` to generate the quartic study outputs."
+        )
+    else:
+        scenario = st.selectbox(
+            "Demand scenario",
+            options=["low", "expected", "high"],
+            format_func=lambda value: value.capitalize(),
+            key="quartic_scenario",
+        )
+
+        weights = available_weights(all_runs, scenario)
+
+        if not weights:
+            st.error(
+                "No quartic weights were found for this scenario."
+            )
+        else:
+            weight = st.selectbox(
+                "Quartic penalty weight",
+                options=weights,
+                format_func=lambda value: f"{value:g}",
+                key="quartic_weight",
+            )
+
+            initialization_options = ["Best accepted"] + [
+                INITIALIZATION_LABELS[name]
+                for name in INITIALIZATION_LABELS
+            ]
+
+            initialization_choice = st.selectbox(
+                "Initialization method",
+                options=initialization_options,
+                key="quartic_initialization",
+            )
+
+            filtered = filter_quartic_runs(
+                all_runs,
+                scenario=scenario,
+                weight=weight,
+            )
+
+            selected = None
+
+            if initialization_choice == "Best accepted":
+                accepted = filtered[
+                    filtered["accepted"].fillna(False).astype(bool)
+                ]
+                feasible = filtered[
+                    filtered["feasible"].fillna(False).astype(bool)
+                ]
+
+                if len(accepted):
+                    pool = accepted
+                elif len(feasible):
+                    pool = feasible
+                else:
+                    pool = filtered
+
+                if len(pool):
+                    selected = pool.sort_values(
+                        "total_objective", na_position="last"
+                    ).iloc[0]
+            else:
+                label_to_key = {
+                    label: key
+                    for key, label in INITIALIZATION_LABELS.items()
+                }
+                initialization_key = label_to_key[
+                    initialization_choice
+                ]
+                subset = filtered[
+                    filtered["initialization"] == initialization_key
+                ]
+
+                if len(subset):
+                    selected = subset.iloc[0]
+                else:
+                    st.warning(
+                        "No run exists for this initialization at the "
+                        "selected weight."
+                    )
+
+            if selected is not None:
+                feasible_flag = as_flag(selected["feasible"])
+                converged_flag = as_flag(selected["converged"])
+                accepted_flag = as_flag(selected["accepted"])
+
+                c1, c2, c3, c4 = st.columns(4)
+
+                with c1:
+                    show_metric(
+                        "Operating cost",
+                        f"{selected['operating_cost']:,.2f}",
+                        "Regularizer excluded.",
+                    )
+
+                with c2:
+                    show_metric(
+                        "Fulfilment rate",
+                        f"{selected['fulfilment_rate_percent']:.4f}%",
+                    )
+
+                with c3:
+                    show_metric(
+                        "Mean utilization",
+                        f"{selected['mean_warehouse_utilization']:.4f}",
+                    )
+
+                with c4:
+                    show_metric(
+                        "Cross-warehouse variance",
+                        f"{selected['mean_cross_warehouse_variance']:.3e}",
+                    )
+
+                c5, c6, c7, c8 = st.columns(4)
+
+                with c5:
+                    show_metric(
+                        "Target deviation (MAE)",
+                        f"{selected['utilization_target_mae']:.4f}",
+                        "Mean absolute deviation from 0.45.",
+                    )
+
+                with c6:
+                    show_metric(
+                        "Max target deviation",
+                        f"{selected['max_target_deviation']:.4f}",
+                    )
+
+                with c7:
+                    show_metric(
+                        "First-order residual",
+                        f"{selected['first_order_optimality_residual']:.3e}",
+                        "Independent KKT stationarity residual.",
+                    )
+
+                with c8:
+                    show_metric(
+                        "Runtime",
+                        f"{selected['runtime_seconds']:.2f} s",
+                    )
+
+                if feasible_flag and converged_flag:
+                    st.success(
+                        "Feasible and converged: all constraint checks "
+                        "pass and the independent first-order residual is "
+                        "within the documented tolerance."
+                    )
+                elif feasible_flag:
+                    st.warning(
+                        "Feasible but not converged: the solution satisfies "
+                        "the model constraints, but the independent "
+                        "first-order residual exceeds the threshold. "
+                        "Feasible does not imply converged."
+                    )
+                else:
+                    st.error(
+                        "Not feasible: one or more constraint checks failed. "
+                        "This run is preserved in the diagnostics."
+                    )
+
+                details = pd.DataFrame(
+                    {
+                        "Field": [
+                            "Scenario",
+                            "Quartic weight",
+                            "Initialization",
+                            "Solver success",
+                            "Solver termination",
+                            "Iterations",
+                            "Solver-reported optimality",
+                            "Independent first-order residual",
+                            "Optimality threshold",
+                            "Feasible",
+                            "Converged",
+                            "Accepted",
+                            "Notes",
+                        ],
+                        "Value": [
+                            selected["scenario"],
+                            f"{selected['quartic_weight']:g}",
+                            selected["initialization_label"],
+                            as_flag(selected["solver_success"]),
+                            selected["solver_status"],
+                            selected["iterations"],
+                            selected["solver_optimality"],
+                            selected[
+                                "first_order_optimality_residual"
+                            ],
+                            selected["optimality_threshold"],
+                            feasible_flag,
+                            converged_flag,
+                            accepted_flag,
+                            selected["notes"],
+                        ],
+                    }
+                )
+
+                st.subheader("Run diagnostics")
+                st.dataframe(
+                    details,
+                    use_container_width=True,
+                )
+
+                if comparison is not None:
+                    st.subheader(
+                        "Comparison with LP and convex variance"
+                    )
+
+                    base_rows = comparison[
+                        (comparison["scenario"] == scenario)
+                        & (
+                            comparison["model"].isin(
+                                ["LP", "Variance"]
+                            )
+                        )
+                    ]
+                    quartic_rows = comparison[
+                        (comparison["scenario"] == scenario)
+                        & (comparison["model"] == "Quartic")
+                        & (
+                            comparison["quartic_weight"].astype(float)
+                            == float(weight)
+                        )
+                    ]
+
+                    st.dataframe(
+                        pd.concat(
+                            [base_rows, quartic_rows],
+                            ignore_index=True,
+                        ),
+                        use_container_width=True,
+                    )
+
+                if summary is not None:
+                    st.subheader("Weight sweep summary")
+                    st.dataframe(
+                        summary[summary["scenario"] == scenario],
+                        use_container_width=True,
+                    )
+
+                st.subheader("Weight sensitivity")
+                metric_labels = {
+                    "operating_cost": "Operating cost",
+                    "utilization_target_mae": (
+                        "Mean absolute deviation from 0.45"
+                    ),
+                    "mean_cross_warehouse_variance": (
+                        "Mean cross-warehouse variance"
+                    ),
+                }
+
+                metric_choice = st.selectbox(
+                    "Chart metric",
+                    options=list(metric_labels.values()),
+                    key="quartic_metric",
+                )
+                metric_column = next(
+                    column
+                    for column, label in metric_labels.items()
+                    if label == metric_choice
+                )
+
+                scenario_runs = all_runs[
+                    all_runs["scenario"] == scenario
+                ].copy()
+                chart_data = scenario_runs[
+                    [
+                        "quartic_weight",
+                        "initialization_label",
+                        metric_column,
+                    ]
+                ].rename(columns={metric_column: "value"})
+                chart_data = chart_data.dropna(subset=["value"])
+
+                chart = (
+                    alt.Chart(chart_data)
+                    .mark_line(point=True)
+                    .encode(
+                        x=alt.X(
+                            "quartic_weight:Q",
+                            title="Quartic weight (log scale)",
+                            scale=alt.Scale(type="log"),
+                        ),
+                        y=alt.Y("value:Q", title=metric_choice),
+                        color=alt.Color(
+                            "initialization_label:N",
+                            title="Initialization",
+                        ),
+                        tooltip=[
+                            alt.Tooltip(
+                                "quartic_weight:Q", title="Weight"
+                            ),
+                            alt.Tooltip(
+                                "initialization_label:N",
+                                title="Initialization",
+                            ),
+                            alt.Tooltip(
+                                "value:Q", title=metric_choice
+                            ),
+                        ],
+                    )
+                    .properties(height=360)
+                )
+
+                st.altair_chart(
+                    chart,
+                    use_container_width=True,
+                )
+
+        if metadata:
+            st.divider()
+            st.caption(
+                f"Solver: {metadata.get('solver', 'N/A')} | "
+                f"gtol/xtol: {metadata.get('solver_gtol', 'N/A')} | "
+                f"optimality threshold: "
+                f"{metadata.get('optimality_tolerance', 'N/A')} | "
+                f"feasibility tolerance: "
+                f"{metadata.get('feasibility_tolerance', 'N/A')}"
+            )
+            st.caption(
+                "Weight grid: "
+                + ", ".join(
+                    f"{value:g}"
+                    for value in metadata.get("weight_grid", [])
+                )
+            )
+            st.caption(
+                metadata.get("weight_grid_rationale", "")
+            )
 
 
 # ============================================================

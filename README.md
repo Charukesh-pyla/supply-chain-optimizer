@@ -126,10 +126,12 @@ Two regularized formulations are evaluated:
 1. **Convex cross-warehouse variance model (39-run Pareto study).** The penalty is
    `lambda * mean_t Var_w(utilization[w, t])`, which is convex in inventory for
    `lambda >= 0`. It encourages warehouses to share utilization evenly.
-2. **Non-convex quartic utilization-target model (separate comparison).** The penalty is
+2. **Non-convex quartic utilization-target model (main NCO experiment).** The penalty is
    `w * sum_{w,t} (utilization[w, t]^2 - rho^2)^2`, with target `rho = 0.45`. It
    penalizes deviation from an absolute utilization level rather than imbalance
-   between warehouses.
+   between warehouses. The multi-weight study runs weights
+   `1, 10, 100, 1,000, 10,000, 100,000` for every scenario from two feasible
+   starts (LP warm start and a greedy feasible start).
 
 The objective includes:
 
@@ -206,7 +208,39 @@ uses a **convex cross-warehouse variance** regularizer
 comparison (LP, convex variance, quartic) is saved in
 `artifacts/quartic_model_comparison/`. At its default weight, the quartic model
 did not consistently reduce cross-warehouse variance; see that directory's
-`README.md` for the measured values.
+`README.md` for the measured values. The quartic formulation and its derivative
+analysis are written up in `reports/non_convex_optimization_report.md`.
+
+### Multi-Weight Quartic Study (Main NCO Experiment)
+
+The central non-convex experiment is a multi-weight quartic target-utilization
+study. It solves the LP baseline, the convex variance benchmark at the
+criterion-E lambda, and the quartic model over the documented weight grid
+`1, 10, 100, 1,000, 10,000, 100,000`. Every quartic run is repeated from two
+independently constructed feasible starting points: the LP optimum and a greedy
+feasible solution built from initial inventory with zero procurement.
+
+Reproduce it with:
+
+```bash
+python experiments/quartic_study/run_quartic_study.py
+python experiments/quartic_study/build_report.py
+```
+
+Outputs are written to `artifacts/quartic_study/`:
+
+- `quartic_all_runs.csv`: every quartic run, including failed and unconverged runs.
+- `quartic_summary.csv`: one row per scenario and weight.
+- `solver_diagnostics.csv`: termination, feasibility, and optimality diagnostics.
+- `three_model_comparison.csv`: LP, convex variance, and quartic comparison.
+- `experiment_metadata.json`: settings, fingerprints, and run counts.
+- Weight-vs-metric plots and a three-objective comparison plot.
+
+Feasibility and first-order optimality are validated independently and reported
+separately. A feasible but unconverged run is never labelled as converged, and
+no global-optimality claim is made. The 39-run convex variance experiment is
+preserved as a separate benchmark and is not mixed with the quartic weight sweep.
+The `Quartic Study` page in the dashboard reads these generated files.
 
 Final validation artifacts and reports: `artifacts/final_experiment_validation/`, `artifacts/final_report/`, `reports/`.
 
@@ -417,6 +451,7 @@ The dashboard requires the corresponding saved artifacts and reports to be prese
 - Final validation package: `artifacts/final_experiment_validation/` (39 convex-variance runs, 0 failures, all VALID; Pareto flags verified; percent recomputation diffs 0; plot series 33/33 exact).
 - Quartic model comparison: `artifacts/quartic_model_comparison/` (LP vs convex variance vs quartic on the same 8-day inputs; comparison CSV, cross-checks, metadata, solver logs, three plots).
 - Final research report: `reports/final_nco_research_report.md` (45-section structure).
+- Quartic non-convex report: `reports/non_convex_optimization_report.md` (formulation, derivative analysis, three-model results, limitations).
 - Final experiment summary: `reports/experiment_summary.md`.
 - Research gap analysis: `reports/research_gap_analysis.md`.
 - Reproducibility guide: `reports/reproducibility_guide.md`.

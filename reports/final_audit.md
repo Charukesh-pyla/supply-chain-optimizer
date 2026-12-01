@@ -23,6 +23,8 @@
   the Windows Hadoop requirement.
 - Added the LP vs convex-variance vs quartic comparison under
   `artifacts/quartic_model_comparison/`.
+- Added a standalone quartic formulation and results report at
+  `reports/non_convex_optimization_report.md`.
 
 ## Status
 
